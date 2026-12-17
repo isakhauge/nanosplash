@@ -85,9 +85,12 @@ export const useNs = (options?: NsOptions): INanosplash => {
    * unique monotonic `nsId`.
    */
   const makeNs: Func<INSElement> = () => {
-    const circle: HTMLString =
-      '<circle class=path cx=25 cy=25 r=20 fill=none />'
-    const svg = parseHtml(`<svg viewBox="0 0 50 50">${circle}</svg>`) as Element
+    // A circle (center 25,25, r 20) traced clockwise eight times from 3
+    // o'clock. Only the stroke dash moves along it (see `nsDash`); the path
+    // itself never rotates, so the spinner cannot wobble off-center.
+    const lap = 'a20 20 0 0 1-40 0a20 20 0 0 1 40 0'
+    const arc: HTMLString = `<path class=path fill=none d="M45 25${lap.repeat(8)}"/>`
+    const svg = parseHtml(`<svg viewBox="0 0 50 50">${arc}</svg>`) as Element
 
     svg.setAttribute('aria-hidden', 'true')
 
