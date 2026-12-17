@@ -99,9 +99,19 @@ describe('useNs', () => {
           const call = { el: this, frames, opts }
           calls.push(call)
           let finish!: () => void
-          const finished = new Promise<void>((r) => (finish = r))
+          let fail!: (e: Error) => void
+          const finished = new Promise<void>(
+            (r, j) => ((finish = r), (fail = j)),
+          )
           finishers.push(finish)
-          return { finished, cancel: () => cancelled.push(call) }
+          // Like the real API: cancel() rejects `finished`
+          return {
+            finished,
+            cancel: () => {
+              cancelled.push(call)
+              fail(new Error('AbortError'))
+            },
+          }
         })
         proto.animate = animateSpy
       })
@@ -230,6 +240,16 @@ describe('useNs', () => {
         expect(cancelled).toEqual(exit)
         await finishAll()
         expect(get(Selectors.ns)).not.toBeNull()
+      })
+
+      it('removes at once when the splash was detached before hiding', () => {
+        const container = div('c')
+        document.body.append(container)
+        const id = ns.show('A', '#c') as number
+        const el = get(Selectors.ns) as Element
+        el.remove()
+        ns.hide(id)
+        expect(animateSpy).not.toHaveBeenCalled()
       })
 
       it('hide mid-shuffle leaves the pair out and removes the splash', async () => {

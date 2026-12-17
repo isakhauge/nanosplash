@@ -63,20 +63,24 @@ const prefersReducedMotion = (): boolean =>
   globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 /**
+ * Whether label and hide animations run: not where `Element.animate` is
+ * unavailable, nor when the user prefers reduced motion. Otherwise callers
+ * apply the end state instantly.
+ */
+const canAnimate = (): boolean =>
+  typeof Element.prototype.animate === 'function' && !prefersReducedMotion()
+
+/**
  * Run one Web Animations API animation per element, all with the same
- * frames. Returns `null` where `Element.animate` is unavailable or the user
- * prefers reduced motion, so callers can apply the end state instantly.
+ * frames, holding the end state. Check `canAnimate()` first.
  */
 const play = (
   els: Element[],
   frames: Keyframe[],
   easing: string,
   pseudoElement?: string,
-): Animation[] | null => {
-  if (typeof els[0]?.animate !== 'function' || prefersReducedMotion()) {
-    return null
-  }
-  return els.map((el) =>
+): Animation[] =>
+  els.map((el) =>
     el.animate(frames, {
       duration: PHASE_MS,
       easing,
@@ -84,7 +88,6 @@ const play = (
       pseudoElement,
     }),
   )
-}
 
 /** Resolve once every animation has finished or been cancelled. */
 const settle = (anims: Animation[]): Promise<unknown> =>
@@ -172,20 +175,20 @@ export const useNs = (options?: NsOptions): INanosplash => {
    * loop picks up whatever label is newest once the exit completes.
    */
   const shuffle = async (ns: INSElement): Promise<void> => {
+    const pair = pairOf(ns)
+    const slot = pair[1] as HTMLElement
+    if (!canAnimate()) {
+      writeText(ns, ns.nsLabel as string)
+      return
+    }
     ns.nsShuffling = true
     try {
-      const pair = pairOf(ns)
-      const slot = pair[1] as HTMLElement
       while (slot.textContent !== ns.nsLabel && !ns.nsExit) {
         const out = play(pair, EXIT, 'ease-in')
-        if (!out) {
-          writeText(ns, ns.nsLabel ?? '')
-          break
-        }
         await settle(out)
         if (ns.nsExit) break // hide() took over; leave the pair gone
-        writeText(ns, ns.nsLabel ?? '')
-        const enter = play(pair, ENTER, 'ease-out') ?? []
+        writeText(ns, ns.nsLabel as string)
+        const enter = play(pair, ENTER, 'ease-out')
         stop(out)
         await settle(enter)
         stop(enter)
@@ -306,14 +309,13 @@ export const useNs = (options?: NsOptions): INanosplash => {
    */
   const leaveNs = (ns: INSElement): void => {
     const host = ns.parentElement
-    const pair = play(pairOf(ns), EXIT, 'ease-in')
-    if (!pair || !host) {
+    if (!canAnimate() || !host) {
       removeNsNow(ns)
       return
     }
     const exit = [
-      ...pair,
-      ...(play([host], [{ opacity: 0 }], 'ease-in', '::before') ?? []),
+      ...play(pairOf(ns), EXIT, 'ease-in'),
+      ...play([host], [{ opacity: 0 }], 'ease-in', '::before'),
     ]
     ns.nsExit = exit
     void settle(exit).then(() => {
