@@ -35,8 +35,25 @@ let nextNsId = 1
 const isLabeledJob = (input?: NsShowInput): input is NsLabeledJob<unknown> =>
   Array.isArray(input) && typeof input[1] === 'function'
 
-/** Duration of the label crossfade and width slide on a label change, in ms. */
-const SWAP_MS = 300
+/** Duration of one phase (exit or enter) of the pair shuffle, in ms. */
+const PHASE_MS = 300
+
+/** Vertical travel of the pair as it enters from below or exits above, in px. */
+const RISE_PX = 13
+
+/** Enter: rise from below into place while fading in. */
+const ENTER: Keyframe[] = [
+  { opacity: 0, transform: `translateY(${RISE_PX}px)` },
+  { opacity: 1, transform: 'none' },
+]
+
+/**
+ * Exit: rise above while fading out. A single keyframe animates from the
+ * current state, so an exit can take over mid-enter without a jump.
+ */
+const EXIT: Keyframe[] = [
+  { opacity: 0, transform: `translateY(-${RISE_PX}px)` },
+]
 
 /**
  * Whether the user prefers reduced motion. `matchMedia` is missing in some
@@ -46,23 +63,38 @@ const prefersReducedMotion = (): boolean =>
   globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 /**
- * Run a Web Animations API animation on `el` and resolve when it finishes.
- *
- * Resolves immediately where `Element.animate` is unavailable or the user
- * prefers reduced motion, so callers can chain cleanup either way.
+ * Whether label and hide animations run: not where `Element.animate` is
+ * unavailable, nor when the user prefers reduced motion. Otherwise callers
+ * apply the end state instantly.
  */
-const animate = (
-  el: HTMLElement,
+const canAnimate = (): boolean =>
+  typeof Element.prototype.animate === 'function' && !prefersReducedMotion()
+
+/**
+ * Run one Web Animations API animation per element, all with the same
+ * frames, holding the end state. Check `canAnimate()` first.
+ */
+const play = (
+  els: Element[],
   frames: Keyframe[],
   easing: string,
-): Promise<unknown> => {
-  if (typeof el.animate !== 'function' || prefersReducedMotion()) {
-    return Promise.resolve()
-  }
-  return el
-    .animate(frames, { duration: SWAP_MS, easing })
-    .finished.catch(() => undefined)
-}
+  pseudoElement?: string,
+): Animation[] =>
+  els.map((el) =>
+    el.animate(frames, {
+      duration: PHASE_MS,
+      easing,
+      fill: 'forwards',
+      pseudoElement,
+    }),
+  )
+
+/** Resolve once every animation has finished or been cancelled. */
+const settle = (anims: Animation[]): Promise<unknown> =>
+  Promise.all(anims.map((a) => a.finished.catch(() => undefined)))
+
+/** Cancel animations, dropping their fill. */
+const stop = (anims?: Animation[]): void => anims?.forEach((a) => a.cancel())
 
 /**
  * Create the Nanosplash (NS) API.
@@ -107,12 +139,16 @@ export const useNs = (options?: NsOptions): INanosplash => {
     return node
   }
 
+  /** Whether removal of a splash is pending (deferred or animating out). */
+  const isLeaving = (ns: INSElement): boolean =>
+    ns.nsHideTimer !== undefined || ns.nsExit !== undefined
+
   /**
    * Get the active Nanosplash elements (excluding those pending removal), oldest first.
    */
   const nsQueue: Func<INSElement[]> = () =>
     getAllNs()
-      .filter((x) => x.nsHideTimer === undefined)
+      .filter((x) => !isLeaving(x))
       .sort((a, b) => a.nsId - b.nsId)
 
   /**
@@ -120,58 +156,66 @@ export const useNs = (options?: NsOptions): INanosplash => {
    */
   const peekNsQueue: Func<INSElement | null> = () => nsQueue()[0] ?? null
 
+  /** The spinner and text slot of a splash: the pair that shuffles. */
+  const pairOf = (ns: INSElement): Element[] => [
+    first(ns, Selectors.nsSpinner) as Element,
+    first(ns, Selectors.nsText) as Element,
+  ]
+
+  /** Write the label into the text slot; an empty slot is hidden by CSS. */
+  const writeText = (ns: INSElement, text: string): void => {
+    ;(first(ns, Selectors.nsText) as HTMLElement).textContent = text
+  }
+
   /**
-   * Set a Nanosplash element's text, or remove it when `text` is falsy.
+   * Shuffle the pair until it shows the latest requested label: the current
+   * pair pans up and fades out, then the pair with the new label rises from
+   * below into place and fades in. The spinner element is kept, so its arc
+   * animation never restarts. Label changes made mid-shuffle coalesce: the
+   * loop picks up whatever label is newest once the exit completes.
+   */
+  const shuffle = async (ns: INSElement): Promise<void> => {
+    const pair = pairOf(ns)
+    const slot = pair[1] as HTMLElement
+    if (!canAnimate()) {
+      writeText(ns, ns.nsLabel as string)
+      return
+    }
+    ns.nsShuffling = true
+    try {
+      while (slot.textContent !== ns.nsLabel && !ns.nsExit) {
+        const out = play(pair, EXIT, 'ease-in')
+        await settle(out)
+        if (ns.nsExit) break // hide() took over; leave the pair gone
+        writeText(ns, ns.nsLabel as string)
+        const enter = play(pair, ENTER, 'ease-out')
+        stop(out)
+        await settle(enter)
+        stop(enter)
+      }
+    } finally {
+      ns.nsShuffling = false
+    }
+  }
+
+  /**
+   * Set a splash's label; falsy shows the spinner alone.
    *
-   * A label change on a live splash keeps the same `.nst` element, so
-   * nothing blinks: the new text fades in with a short rise, and the label's
-   * width slides from the old to the new value so the flex-centered spinner
-   * glides to its new position instead of jumping.
+   * The first label of a new splash is written directly and enters via the
+   * CSS `nsAscend` animation (honoring showDelay). Any later change shuffles
+   * the spinner and label pair out and back in (see `shuffle`).
    */
   const setNsText = (ns: INSElement, text?: string): void => {
-    const current = first(ns, Selectors.nsText) as HTMLElement | null
-    if (!text) {
-      current?.remove()
-      return
+    const prev = ns.nsLabel
+    ns.nsLabel = text || ''
+    if (prev === undefined) {
+      writeText(ns, ns.nsLabel)
+    } else if (
+      !ns.nsShuffling &&
+      first(ns, Selectors.nsText)?.textContent !== ns.nsLabel
+    ) {
+      void shuffle(ns)
     }
-    if (!current) {
-      // First label: appended after the spinner so the spinner stays on the
-      // left; enters via the CSS `nsAscend` animation (honoring showDelay).
-      ns.append(div(ClassNames.nsText, text))
-      return
-    }
-    if (!current.textContent) {
-      // Empty slot from makeNs: fill it, entry is still the CSS `nsAscend`.
-      current.textContent = text
-      return
-    }
-    if (current.textContent === text) return
-
-    // Old text simply disappears; the new text fades in with a short rise
-    // while the width slides, so the centered spinner glides.
-    const fromWidth = current.offsetWidth
-    current.textContent = text
-    const toWidth = current.offsetWidth
-
-    void animate(
-      current,
-      [
-        { opacity: 0, transform: 'translateY(10px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      'ease-out',
-    )
-    // Let the text overflow while the box is still growing, so no ellipsis
-    // flashes mid-slide; restore clipping (and ellipsis at max-width) after.
-    current.style.overflow = 'visible'
-    void animate(
-      current,
-      [{ width: `${fromWidth}px` }, { width: `${toWidth}px` }],
-      'ease',
-    ).then(() => {
-      // A newer label change owns the reset now
-      if (current.textContent === text) current.style.overflow = ''
-    })
   }
 
   /**
@@ -230,6 +274,9 @@ export const useNs = (options?: NsOptions): INanosplash => {
       ns = recycled
       clearTimeout(ns.nsHideTimer)
       ns.nsHideTimer = undefined
+      // Abort a running exit: the pair and overlay snap back in place
+      stop(ns.nsExit)
+      ns.nsExit = undefined
     } else {
       ns = makeNs()
       mountNs(ns, parent)
@@ -256,29 +303,57 @@ export const useNs = (options?: NsOptions): INanosplash => {
   }
 
   /**
+   * Animate a visible splash out, then remove it: the pair pans up and
+   * fades out while the overlay fades. Removes at once where motion is
+   * unavailable or reduced. A re-show during the exit cancels it.
+   */
+  const leaveNs = (ns: INSElement): void => {
+    const host = ns.parentElement
+    if (!canAnimate() || !host) {
+      removeNsNow(ns)
+      return
+    }
+    const exit = [
+      ...play(pairOf(ns), EXIT, 'ease-in'),
+      ...play([host], [{ opacity: 0 }], 'ease-in', '::before'),
+    ]
+    ns.nsExit = exit
+    void settle(exit).then(() => {
+      // Still ours: not recycled by a re-show in the meantime
+      if (ns.nsExit !== exit) return
+      ns.nsExit = undefined
+      removeNsNow(ns)
+      stop(exit)
+    })
+  }
+
+  /**
    * Remove a Nanosplash element, honoring its timing state.
    *
    * - Nothing to remove, or removal already pending → do nothing
    * - Still inside its `showDelay` window (never visible) → remove now
-   * - Visible for less than `minDuration` → defer removal until it has
+   * - Visible for less than `minDuration` → defer the exit until it has
    *   been visible long enough
-   * - Otherwise → remove now
+   * - Otherwise → animate out now
    */
   const removeNs = (ns?: INSElement | null): void => {
-    if (!ns) return
-    if (ns.nsHideTimer !== undefined) return
+    if (!ns || isLeaving(ns)) return
 
     const showDelay = ns.nsShowDelay ?? 0
     const visibleFor = performance.now() - ((ns.nsShownAt ?? 0) + showDelay)
     const stillHidden = showDelay > 0 && visibleFor < 0
     const wait = (ns.nsMinDuration ?? 0) - visibleFor
 
-    if (!stillHidden && wait > 0) {
-      ns.nsHideTimer = setTimeout(() => removeNsNow(ns), wait)
-      return
+    if (stillHidden) {
+      removeNsNow(ns)
+    } else if (wait > 0) {
+      ns.nsHideTimer = setTimeout(() => {
+        ns.nsHideTimer = undefined
+        leaveNs(ns)
+      }, wait)
+    } else {
+      leaveNs(ns)
     }
-
-    removeNsNow(ns)
   }
 
   /**

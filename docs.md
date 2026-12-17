@@ -156,6 +156,8 @@ hide(id?: int | '*'): void
 
 If the target instance was shown with `minDuration` and has not been visible long enough, removal is deferred until the minimum has elapsed. An instance still inside its `showDelay` window is removed immediately and never becomes visible.
 
+A visible splash animates out before it is removed: the spinner and label pan up while fading out and the overlay fades (300 ms). While animating out it counts as pending removal (skipped by FIFO `hide()`); a `show()` on the same container cancels the exit and recycles it. Under `prefers-reduced-motion: reduce`, or where the Web Animations API is unavailable, removal is immediate.
+
 **Examples**
 
 ```ts
@@ -210,7 +212,7 @@ ns.show('Step 1…', '#panel')
 ns.show('Step 2…', '#panel') // Updates the text; does not create a second spinner
 ```
 
-A label change animates: the new text fades in with a short rise, and the label's width slides between the old and new value so the centered spinner glides to its new position rather than jumping. This is what a sequence of labeled jobs looks like between steps. An unchanged label does not re-animate, the change is not subject to `showDelay`, and under `prefers-reduced-motion: reduce` the swap is instant.
+A label change shuffles the spinner and label as a pair: the current pair pans up while fading out, then the pair with the new label rises from below into place while fading in (300 ms each, one after the other). The spinner element is kept, so its arc animation continues without restarting. This is what a sequence of labeled jobs looks like between steps. Changes made mid-shuffle coalesce to the latest label. An unchanged label does not re-animate, the change is not subject to `showDelay`, and under `prefers-reduced-motion: reduce` (or where the Web Animations API is unavailable) the swap is instant.
 
 ### FIFO Queue
 

@@ -199,6 +199,11 @@ body.nsh > .ns {
   animation-delay: var(--ns-show-delay);
 }
 
+/* No label: hide the empty slot so the flex gap cannot push the spinner off-center */
+.nst:empty {
+  display: none;
+}
+
 /* Fullscreen: cap the label at a fixed width, but never wider than the viewport */
 body.nsh > .ns .nst {
   max-width: min(40rem, 80dvw);
