@@ -10,4 +10,10 @@ export interface INSElement extends HTMLDivElement {
   nsMinDuration?: int
   /** Pending deferred-removal timer, set while a `hide()` waits out `minDuration`. */
   nsHideTimer?: ReturnType<typeof setTimeout>
+  /** Running exit animations, set while a `hide()` animates the splash out. */
+  nsExit?: Animation[]
+  /** Latest requested label (`''` for none); unset until the first label is written. */
+  nsLabel?: string
+  /** Whether a label shuffle (exit, then enter) is in progress. */
+  nsShuffling?: boolean
 }

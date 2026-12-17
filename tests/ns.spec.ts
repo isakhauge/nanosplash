@@ -66,13 +66,43 @@ describe('useNs', () => {
 
     describe('label change on a live splash', () => {
       type Animatable = { animate?: unknown }
+      type Call = {
+        el: Element
+        frames: Keyframe[]
+        opts: KeyframeAnimationOptions
+      }
       const proto = Element.prototype as unknown as Animatable
       const hadAnimate = 'animate' in proto
       const originalAnimate = proto.animate
+      let calls: Call[]
+      let finishers: (() => void)[]
+      let cancelled: Call[]
       let animateSpy: ReturnType<typeof vi.fn>
 
+      /** Let pending promise chains run. */
+      const flush = () => new Promise((resolve) => setTimeout(resolve))
+      /** Finish every animation started so far. */
+      const finishAll = async () => {
+        finishers.splice(0).forEach((f) => f())
+        await flush()
+      }
+
       beforeEach(() => {
-        animateSpy = vi.fn(() => ({ finished: Promise.resolve() }))
+        calls = []
+        finishers = []
+        cancelled = []
+        animateSpy = vi.fn(function (
+          this: Element,
+          frames: Keyframe[],
+          opts: KeyframeAnimationOptions,
+        ) {
+          const call = { el: this, frames, opts }
+          calls.push(call)
+          let finish!: () => void
+          const finished = new Promise<void>((r) => (finish = r))
+          finishers.push(finish)
+          return { finished, cancel: () => cancelled.push(call) }
+        })
         proto.animate = animateSpy
       })
 
@@ -82,122 +112,133 @@ describe('useNs', () => {
         vi.unstubAllGlobals()
       })
 
-      it('keeps the same text element and updates it in place', () => {
-        ns.show('A')
-        const textElement = get(Selectors.nsText)
-        ns.show('B')
-
-        expect(get(Selectors.nsText)).toBe(textElement)
-        expect(textElement?.textContent).toBe('B')
-        expect(
-          get(Selectors.ns)?.firstElementChild?.matches(Selectors.nsSpinner),
-        ).toBe(true)
-      })
-
       it('does nothing when the label is unchanged', () => {
         ns.show('A')
-        const textElement = get(Selectors.nsText)
         ns.show('A')
-
-        expect(get(Selectors.nsText)).toBe(textElement)
         expect(animateSpy).not.toHaveBeenCalled()
       })
 
-      it('fades the new label in with a short rise and slides the width', () => {
+      it('pans the pair up and out, then rises the new pair in', async () => {
         ns.show('A')
-        ns.show('Much longer label')
+        const spinner = get(Selectors.nsSpinner)
+        const text = get(Selectors.nsText)
+        ns.show('B')
 
-        expect(get(Selectors.nsText)?.textContent).toBe('Much longer label')
-        expect(animateSpy).toHaveBeenCalledTimes(2)
-        const frames = animateSpy.mock.calls.map(
-          (call) => call[0] as Keyframe[],
-        )
-        expect(frames[0]?.[0]).toMatchObject({
+        // Exit: both spinner and text pan up and fade, label still old
+        expect(calls.map((c) => c.el)).toEqual([spinner, text])
+        expect(calls[0]?.frames).toEqual([
+          { opacity: 0, transform: 'translateY(-13px)' },
+        ])
+        expect(text?.textContent).toBe('A')
+
+        await finishAll()
+
+        // Enter: label swapped, pair rises from below
+        expect(text?.textContent).toBe('B')
+        expect(calls.slice(2).map((c) => c.el)).toEqual([spinner, text])
+        expect(calls[2]?.frames[0]).toEqual({
           opacity: 0,
-          transform: 'translateY(10px)',
+          transform: 'translateY(13px)',
         })
-        expect(frames[1]?.[0]).toHaveProperty('width')
+        // Same elements kept, so the spinner's arc never restarts
+        expect(get(Selectors.nsSpinner)).toBe(spinner)
+        expect(get(Selectors.nsText)).toBe(text)
       })
 
-      it('lets the text overflow during the slide, then clips again', async () => {
+      it('coalesces label changes made mid-shuffle to the latest', async () => {
         ns.show('A')
         ns.show('B')
-        const textElement = get(Selectors.nsText) as HTMLElement
-
-        expect(textElement.style.overflow).toBe('visible')
-        await new Promise((resolve) => setTimeout(resolve))
-        expect(textElement.style.overflow).toBe('')
-      })
-
-      it('keeps overflow visible while a newer label change is still sliding', async () => {
-        ns.show('A')
-        ns.show('B')
-        const textElement = get(Selectors.nsText) as HTMLElement
-        let finishSecond!: () => void
-        animateSpy.mockImplementationOnce(() => ({
-          finished: new Promise<void>((resolve) => (finishSecond = resolve)),
-        }))
-        animateSpy.mockImplementationOnce(() => ({
-          finished: new Promise<void>((resolve) => (finishSecond = resolve)),
-        }))
         ns.show('C')
+        expect(calls.length).toBe(2) // one exit only
 
-        await new Promise((resolve) => setTimeout(resolve))
-        expect(textElement.style.overflow).toBe('visible')
-        finishSecond()
-        await new Promise((resolve) => setTimeout(resolve))
-        expect(textElement.style.overflow).toBe('')
+        await finishAll()
+        expect(get(Selectors.nsText)?.textContent).toBe('C')
+        await finishAll()
+        expect(calls.length).toBe(4) // exit + enter, no extra round
       })
 
-      it('skips animation where Element.animate is unavailable', () => {
+      it('runs another round when the label changes during the enter', async () => {
+        ns.show('A')
+        ns.show('B')
+        await finishAll() // exit done, enter running
+        ns.show('C')
+        await finishAll() // enter done, loop sees C pending
+        expect(calls.length).toBe(6)
+        await finishAll()
+        expect(get(Selectors.nsText)?.textContent).toBe('C')
+      })
+
+      it('swaps instantly where Element.animate is unavailable', () => {
         delete proto.animate
         ns.show('A')
         ns.show('B')
-
         expect(get(Selectors.nsText)?.textContent).toBe('B')
       })
 
-      it('skips animation under prefers-reduced-motion', () => {
+      it('swaps instantly under prefers-reduced-motion', () => {
         vi.stubGlobal('matchMedia', () => ({ matches: true }))
         ns.show('A')
         ns.show('B')
-
         expect(animateSpy).not.toHaveBeenCalled()
         expect(get(Selectors.nsText)?.textContent).toBe('B')
       })
 
-      it('removes the label when the new label is empty', () => {
+      it('shuffles to the spinner alone when the new label is empty', async () => {
         ns.show('A')
         ns.show()
-
-        expect(get(Selectors.nsText)).toBeNull()
+        await finishAll()
+        expect(get(Selectors.nsText)?.textContent).toBe('')
       })
 
-      it('appends a fresh label after the spinner when none is present', () => {
+      it('shuffles a label in on a spinner-only splash', async () => {
         ns.show()
-        expect(get(Selectors.nsText)).toBeNull()
-
         ns.show('A')
-        const nsElement = get(Selectors.ns)
-
-        expect(nsElement?.lastElementChild?.matches(Selectors.nsText)).toBe(
-          true,
-        )
+        expect(animateSpy).toHaveBeenCalled()
+        await finishAll()
         expect(get(Selectors.nsText)?.textContent).toBe('A')
-        expect(animateSpy).not.toHaveBeenCalled()
       })
 
-      it('still restores clipping when the slide is cancelled', async () => {
-        animateSpy.mockImplementation(() => ({
-          finished: Promise.reject(new Error('cancelled')),
-        }))
-        ns.show('A')
-        ns.show('B')
-        const textElement = get(Selectors.nsText) as HTMLElement
+      it('animates the pair and overlay out before removal on hide', async () => {
+        const id = ns.show('A') as number
+        ns.hide(id)
 
-        expect(textElement.style.overflow).toBe('visible')
-        await new Promise((resolve) => setTimeout(resolve))
-        expect(textElement.style.overflow).toBe('')
+        expect(get(Selectors.ns)).not.toBeNull()
+        const overlay = calls.find((c) => c.opts.pseudoElement === '::before')
+        expect(overlay?.el).toBe(document.body)
+        expect(calls.length).toBe(3)
+
+        await finishAll()
+        expect(get(Selectors.ns)).toBeNull()
+        expect(document.body.classList.contains(ClassNames.nsHost)).toBe(false)
+      })
+
+      it('treats an animating-out splash as pending removal', () => {
+        document.body.append(div('a'), div('b'))
+        ns.show('A', '#a')
+        ns.show('B', '#b')
+        ns.hide() // A animates out
+        ns.hide() // must target B
+        expect(calls.filter((c) => c.opts.pseudoElement).length).toBe(2)
+      })
+
+      it('re-show during the exit cancels it and keeps the splash', async () => {
+        const id = ns.show('A') as number
+        ns.hide(id)
+        const exit = calls.slice()
+        expect(ns.show('A')).toBe(id)
+
+        expect(cancelled).toEqual(exit)
+        await finishAll()
+        expect(get(Selectors.ns)).not.toBeNull()
+      })
+
+      it('hide mid-shuffle leaves the pair out and removes the splash', async () => {
+        const id = ns.show('A') as number
+        ns.show('B')
+        ns.hide(id)
+        await finishAll()
+        await finishAll()
+        expect(get(Selectors.ns)).toBeNull()
       })
     })
 
@@ -206,7 +247,7 @@ describe('useNs', () => {
       const nsElement = get(Selectors.ns)
       const textElement = nsElement?.querySelector(Selectors.nsText)
       expect(nsElement).toBeTruthy()
-      expect(textElement?.textContent).toBe(undefined)
+      expect(textElement?.textContent).toBe('')
       expect(typeof id).toBe('number')
     })
 
@@ -586,7 +627,7 @@ describe('useNs', () => {
 
     it('shows spinner only when a pair has empty text', async () => {
       const seenText: (boolean | null)[] = []
-      const textVisible = () => get(Selectors.nsText) !== null
+      const textVisible = () => !!get(Selectors.nsText)?.textContent
 
       await ns.show([
         null,
@@ -612,7 +653,7 @@ describe('useNs', () => {
 
     it('drops the text mid-sequence when a later pair has empty text', async () => {
       const states: boolean[] = []
-      const textVisible = () => get(Selectors.nsText) !== null
+      const textVisible = () => !!get(Selectors.nsText)?.textContent
 
       await ns.show([
         [

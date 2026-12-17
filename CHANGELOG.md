@@ -2,6 +2,13 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- **Pan-and-fade shuffle for label changes.** A label change now moves the spinner and label as one pair, in sequence: the current pair pans up 13 px while fading out, then the pair with the new label rises 13 px from below into place while fading in (300 ms each). The spinner element is kept, so its arc never restarts. Label changes made mid-shuffle coalesce to the latest one. The 4.1.5 text-only rise and width slide are gone: the pair re-centers while it is invisible. Changing to or from no label shuffles too. The empty text slot is now kept and hidden with `.nst:empty` rather than removed.
+- **Animated hide.** A visible splash pans its pair up and out while the overlay fades (300 ms), then is removed. It counts as pending removal meanwhile, and a re-`show()` cancels the exit. Removal stays instant within `showDelay`, under `prefers-reduced-motion`, and where the Web Animations API is unavailable. +~250 B gzipped.
+
 ## [4.1.6] — 2026-12-17
 
 ### Fixed
