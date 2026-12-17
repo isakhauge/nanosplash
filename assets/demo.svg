@@ -16,12 +16,19 @@
      *   6.3-6.5 s  overlay + splash fade out
      *   6.5-8.0 s  page idle
      */
-    @keyframes rotate { to { transform: rotate(360deg); } }
+    /* Spinner: nsDash, the dash travels a fixed 8-lap path, nothing rotates */
     @keyframes dash {
-      0%   { stroke-dasharray: 1, 150;  stroke-dashoffset: 0; }
-      50%  { stroke-dasharray: 90, 150; stroke-dashoffset: -35; }
-      100% { stroke-dasharray: 90, 150; stroke-dashoffset: -124; }
+      0%    { stroke-dasharray: 1, 1100;  stroke-dashoffset: 0; }
+      12.5% { stroke-dasharray: 90, 1100; stroke-dashoffset: -65.46; }
+      25%   { stroke-dasharray: 1, 1100;  stroke-dashoffset: -219.91; }
+      37.5% { stroke-dasharray: 90, 1100; stroke-dashoffset: -285.37; }
+      50%   { stroke-dasharray: 1, 1100;  stroke-dashoffset: -439.82; }
+      62.5% { stroke-dasharray: 90, 1100; stroke-dashoffset: -505.28; }
+      75%   { stroke-dasharray: 1, 1100;  stroke-dashoffset: -659.73; }
+      87.5% { stroke-dasharray: 90, 1100; stroke-dashoffset: -725.19; }
+      100%  { stroke-dasharray: 1, 1100;  stroke-dashoffset: -879.65; }
     }
+    @keyframes spin { to { stroke-dashoffset: -125.66; } }
     @keyframes overlay {
       0%     { opacity: 0; }
       2.5%   { opacity: 1; }
@@ -46,8 +53,7 @@
     }
     .overlay { animation: overlay 8s linear infinite; }
     .spinner { animation: spinnerAscend 8s ease-out infinite; }
-    .spin    { transform-origin: 25px 25px; animation: rotate 2s linear infinite; }
-    .path    { stroke: #2f4f4f; stroke-width: 8; stroke-linecap: round; fill: none; animation: dash 1.5s ease-in-out infinite; }
+    .path    { stroke: #2f4f4f; stroke-width: 8; stroke-linecap: round; fill: none; stroke-dasharray: 1, 1100; animation: dash 6s ease-in-out infinite; }
     .label   { fill: #2f4f4f; font-size: 26px; font-weight: 400; opacity: 0; animation: labelAscend 8s ease-out infinite; }
     /* Negative delay = start mid-cycle, so label n begins at 0.3 s + 1.5 s * n */
     .l1 { animation-delay: -7.7s; }
@@ -58,8 +64,7 @@
       .overlay, .spinner, .label { animation: none; }
       .overlay, .spinner, .l1 { opacity: 1; }
       .l2, .l3, .l4 { opacity: 0; }
-      .spin { animation-duration: 6s; }
-      .path { animation: none; stroke-dasharray: 90, 150; stroke-dashoffset: -35; }
+      .path { animation: spin 6s linear infinite; stroke-dasharray: 90, 1100; }
     }
   </style>
 
@@ -97,9 +102,7 @@
   <!-- Spinner, centered on the card -->
   <g class="spinner">
     <g transform="translate(304.775 164.775) scale(0.729)">
-      <g class="spin">
-        <circle class="path" cx="25" cy="25" r="20"/>
-      </g>
+      <path class="path" d="M45 25a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0"/>
     </g>
   </g>
 

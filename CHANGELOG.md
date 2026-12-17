@@ -2,6 +2,12 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- **Spinner wobble on Windows, for real this time.** The 4.1.4 fix (`will-change`, `backface-visibility`, explicit `transform-origin`) had no measurable effect: at DPR 1.25 the ring's center still traced a ~0.2 device-px circle once per turn, with or without `drop-shadow` and even when the spinner was snapped to whole device pixels. The drift comes from Chromium rotating the spinner's composited layer as a bitmap, off its true pivot. The spinner no longer rotates at all: the `<svg>` now holds a fixed eight-lap circular `<path>`, and only its stroke dash moves along it (`nsDash`, 6 s, four 1.5 s grow/shrink breaths, each moving the collapse point 270°, as before). With no transform there is no pivot to drift, on any browser, OS or DPR. `nsRotate`, `will-change` and `backface-visibility` are gone. Reduced motion shows a fixed arc gliding one lap per 6 s (`nsSpin`), also without rotation. `assets/demo.svg` and `docs/index.html` updated to match. +55 B gzipped. ([#52](https://github.com/isakhauge/nanosplash/issues/52))
+
 ## [4.1.5] — 2026-09-13
 
 ### Added

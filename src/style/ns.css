@@ -1,21 +1,57 @@
-@keyframes nsRotate {
+/*
+ * Spinner arc. The circle path never moves: there is no rotate() anywhere,
+ * so no rotation pivot can drift off-center at fractional DPRs (#52).
+ * Instead the dash itself travels along a fixed eight-lap path (see makeNs).
+ * Circumference C = 2π·20 ≈ 125.66. Each 1.5s breath grows the arc 1→90
+ * and shrinks it back while its tail advances 1.75C, so the collapse point
+ * moves 270° per breath, as in the classic rotate+dash spinner. Four breaths
+ * advance exactly 7C, so the 6s cycle ends where it began and loops
+ * seamlessly. The 1100 gap is longer than the ~1005-long path, so only one
+ * dash is ever drawn.
+ */
+@keyframes nsDash {
+  0% {
+    stroke-dasharray: 1, 1100;
+    stroke-dashoffset: 0;
+  }
+  12.5% {
+    stroke-dasharray: 90, 1100;
+    stroke-dashoffset: -65.46;
+  }
+  25% {
+    stroke-dasharray: 1, 1100;
+    stroke-dashoffset: -219.91;
+  }
+  37.5% {
+    stroke-dasharray: 90, 1100;
+    stroke-dashoffset: -285.37;
+  }
+  50% {
+    stroke-dasharray: 1, 1100;
+    stroke-dashoffset: -439.82;
+  }
+  62.5% {
+    stroke-dasharray: 90, 1100;
+    stroke-dashoffset: -505.28;
+  }
+  75% {
+    stroke-dasharray: 1, 1100;
+    stroke-dashoffset: -659.73;
+  }
+  87.5% {
+    stroke-dasharray: 90, 1100;
+    stroke-dashoffset: -725.19;
+  }
   100% {
-    transform: rotate(360deg);
+    stroke-dasharray: 1, 1100;
+    stroke-dashoffset: -879.65;
   }
 }
 
-@keyframes nsDash {
-  0% {
-    stroke-dasharray: 1, 150;
-    stroke-dashoffset: 0;
-  }
-  50% {
-    stroke-dasharray: 90, 150;
-    stroke-dashoffset: -35;
-  }
-  100% {
-    stroke-dasharray: 90, 150;
-    stroke-dashoffset: -124;
+/* Reduced motion: a fixed arc gliding one lap, still without rotation */
+@keyframes nsSpin {
+  to {
+    stroke-dashoffset: -125.66;
   }
 }
 
@@ -177,23 +213,21 @@ body.nsh > .ns .nst {
   animation-delay: var(--ns-show-delay);
   filter: drop-shadow(0 0 0.07rem var(--shadowColor));
   & > svg {
-    animation: nsRotate 2s linear infinite;
-    position: relative;
+    display: block;
     width: inherit;
     height: inherit;
     stroke-width: 8;
-    transform-origin: 50% 50%;
-    will-change: transform;
-    backface-visibility: hidden;
   }
   & .path {
+    fill: none;
     stroke: var(--color);
     stroke-linecap: round;
-    animation: nsDash 1.5s ease-in-out infinite;
+    stroke-dasharray: 1, 1100;
+    animation: nsDash 6s ease-in-out infinite;
   }
 }
 
-/* Reduced motion: no fades or ascends, slow steady rotation, static arc */
+/* Reduced motion: no fades or ascends; a fixed arc glides slowly around */
 @media (prefers-reduced-motion: reduce) {
   .ns,
   .nst,
@@ -201,15 +235,8 @@ body.nsh > .ns .nst {
   .nsh::before {
     animation-duration: 0s;
   }
-  .nss > svg {
-    animation: nsRotate 6s linear infinite;
-    transform-origin: 50% 50%;
-    will-change: transform;
-    backface-visibility: hidden;
-  }
   .nss .path {
-    animation: none;
-    stroke-dasharray: 90, 150;
-    stroke-dashoffset: -35;
+    animation: nsSpin 6s linear infinite;
+    stroke-dasharray: 90, 1100;
   }
 }
