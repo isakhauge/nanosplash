@@ -2,7 +2,7 @@
 
 All notable changes to Nanosplash are documented here.
 
-## [Unreleased]
+## [4.1.6] — 2026-12-17
 
 ### Fixed
 
@@ -70,6 +70,7 @@ All notable changes to Nanosplash are documented here.
 
 See the [GitHub releases](https://github.com/isakhauge/nanosplash/releases).
 
+[4.1.6]: https://github.com/isakhauge/nanosplash/compare/v4.1.5...v4.1.6
 [4.1.5]: https://github.com/isakhauge/nanosplash/compare/v4.1.4...v4.1.5
 [4.1.4]: https://github.com/isakhauge/nanosplash/compare/v4.1.3...v4.1.4
 [4.1.3]: https://github.com/isakhauge/nanosplash/compare/v4.1.1...v4.1.3
