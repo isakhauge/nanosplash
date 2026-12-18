@@ -679,8 +679,9 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
         <p>
           Hand <code>show()</code> a <code>[label, job]</code> pair and it runs
           the work under the splash, auto-hiding when it settles. An array of
-          pairs runs <strong>sequentially</strong> under one splash — the label
-          updates per step, and results come back as a typed tuple. Sequences
+          pairs runs <strong>sequentially</strong> under one splash — each step
+          shuffles in: the spinner and label pan up and fade out, then the
+          next pair rises into place. Results come back as a typed tuple. Sequences
           are fail-fast; rejections propagate after the splash hides.
         </p>
         <div class="controls">
@@ -823,9 +824,9 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
           <span class="chip" data-check="hidden">aria-hidden spinner</span>
         </div>
         <p class="note">
-          The spinner animation also respects
-          <code>prefers-reduced-motion</code> — with it enabled, the dash
-          animation is replaced by a slow, steady rotation.
+          Motion respects <code>prefers-reduced-motion</code>: with it
+          enabled, a fixed arc glides slowly around the ring, and label
+          changes and hiding happen instantly instead of animating.
         </p>
       </section>
 

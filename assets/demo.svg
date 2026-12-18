@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" role="img" aria-label="Nanosplash demo: a translucent overlay with a spinner appears over a page, the label steps through 'Loading user', 'Loading posts', 'Loading comments' and 'Almost done', then the overlay fades away">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" role="img" aria-label="Nanosplash demo: a translucent overlay with a spinner appears over a page; the spinner and label shuffle through 'Loading user', 'Loading posts', 'Loading comments' and 'Almost done', each pair panning up and fading out before the next rises in, then the last pair pans out and the overlay fades away">
   <defs>
     <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
       <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.12"/>
@@ -7,14 +7,16 @@
   </defs>
   <style>
     /*
-     * 8 s loop, mirroring src/style/ns.css:
-     *   0.0-0.2 s  overlay fades in           (nsFade 0.2s)
-     *   0.0-0.5 s  spinner ascends            (nsAscend 0.5s)
-     *   each label: 1.5 s per label. The previous label disappears and the
-     *               new one fades in with a 10px rise over 0.3 s, as the
-     *               library does on a label change.
-     *   6.3-6.5 s  overlay + splash fade out
-     *   6.5-8.0 s  page idle
+     * 8 s loop, mirroring nanosplash 4.2:
+     *   0.0-0.2 s  overlay fades in             (nsFade 0.2s)
+     *   0.0-0.5 s  first pair ascends 13px      (nsAscend 0.5s)
+     *   each label change: the spinner + label pair pans up 13px and fades
+     *               out (0.3 s, ease-in), then the next pair rises 13px from
+     *               below and fades in (0.3 s, ease-out). Each pair holds ~1 s.
+     *   6.4-6.7 s  hide: last pair pans up and out while the overlay fades
+     *   6.7-8.0 s  page idle
+     * Every pair has its own spinner copy, centered with its label as the
+     * flex row is; all copies share one dash timeline, so the arc is continuous.
      */
     /* Spinner: nsDash, the dash travels a fixed 8-lap path, nothing rotates */
     @keyframes dash {
@@ -32,38 +34,52 @@
     @keyframes overlay {
       0%     { opacity: 0; }
       2.5%   { opacity: 1; }
-      78.75% { opacity: 1; }
-      81.25% { opacity: 0; }
+      80%    { opacity: 1; animation-timing-function: ease-in; }
+      83.75% { opacity: 0; }
       100%   { opacity: 0; }
     }
-    @keyframes spinnerAscend {
-      0%     { opacity: 0; transform: translateY(13px); }
-      6.25%  { opacity: 1; transform: translateY(0); }
-      78.75% { opacity: 1; transform: translateY(0); }
-      81.25% { opacity: 0; transform: translateY(0); }
-      100%   { opacity: 0; transform: translateY(13px); }
+    @keyframes pair1 {
+      0% { opacity: 0; transform: translateY(13px); animation-timing-function: ease-out; }
+      6.25% { opacity: 1; transform: translateY(0); }
+      20% { opacity: 1; transform: translateY(0); animation-timing-function: ease-in; }
+      23.75% { opacity: 0; transform: translateY(-13px); }
+      100% { opacity: 0; transform: translateY(-13px); }
     }
-    /* One label lifetime = 1.5 s of the 8 s loop; phase-shifted per label */
-    @keyframes labelAscend {
-      0%      { opacity: 0; transform: translateY(10px); }
-      3.75%   { opacity: 1; transform: translateY(0); }
-      18.75%  { opacity: 1; transform: translateY(0); }
-      18.751% { opacity: 0; transform: translateY(10px); }
-      100%    { opacity: 0; transform: translateY(10px); }
+    @keyframes pair2 {
+      0% { opacity: 0; transform: translateY(13px); }
+      23.75% { opacity: 0; transform: translateY(13px); animation-timing-function: ease-out; }
+      27.5% { opacity: 1; transform: translateY(0); }
+      40% { opacity: 1; transform: translateY(0); animation-timing-function: ease-in; }
+      43.75% { opacity: 0; transform: translateY(-13px); }
+      100% { opacity: 0; transform: translateY(-13px); }
+    }
+    @keyframes pair3 {
+      0% { opacity: 0; transform: translateY(13px); }
+      43.75% { opacity: 0; transform: translateY(13px); animation-timing-function: ease-out; }
+      47.5% { opacity: 1; transform: translateY(0); }
+      60% { opacity: 1; transform: translateY(0); animation-timing-function: ease-in; }
+      63.75% { opacity: 0; transform: translateY(-13px); }
+      100% { opacity: 0; transform: translateY(-13px); }
+    }
+    @keyframes pair4 {
+      0% { opacity: 0; transform: translateY(13px); }
+      63.75% { opacity: 0; transform: translateY(13px); animation-timing-function: ease-out; }
+      67.5% { opacity: 1; transform: translateY(0); }
+      80% { opacity: 1; transform: translateY(0); animation-timing-function: ease-in; }
+      83.75% { opacity: 0; transform: translateY(-13px); }
+      100% { opacity: 0; transform: translateY(-13px); }
     }
     .overlay { animation: overlay 8s linear infinite; }
-    .spinner { animation: spinnerAscend 8s ease-out infinite; }
+    .pair    { opacity: 0; }
+    .p1 { animation: pair1 8s infinite; }
+    .p2 { animation: pair2 8s infinite; }
+    .p3 { animation: pair3 8s infinite; }
+    .p4 { animation: pair4 8s infinite; }
     .path    { stroke: #2f4f4f; stroke-width: 8; stroke-linecap: round; fill: none; stroke-dasharray: 1, 1100; animation: dash 6s ease-in-out infinite; }
-    .label   { fill: #2f4f4f; font-size: 26px; font-weight: 400; opacity: 0; animation: labelAscend 8s ease-out infinite; }
-    /* Negative delay = start mid-cycle, so label n begins at 0.3 s + 1.5 s * n */
-    .l1 { animation-delay: -7.7s; }
-    .l2 { animation-delay: -6.2s; }
-    .l3 { animation-delay: -4.7s; }
-    .l4 { animation-delay: -3.2s; }
+    .label   { fill: #2f4f4f; font-size: 26px; font-weight: 400; }
     @media (prefers-reduced-motion: reduce) {
-      .overlay, .spinner, .label { animation: none; }
-      .overlay, .spinner, .l1 { opacity: 1; }
-      .l2, .l3, .l4 { opacity: 0; }
+      .overlay, .pair { animation: none; }
+      .overlay, .p1 { opacity: 1; }
       .path { animation: spin 6s linear infinite; stroke-dasharray: 90, 1100; }
     }
   </style>
@@ -99,16 +115,21 @@
     <rect class="overlay" x="60" y="30" width="680" height="300" fill="#ffffff" fill-opacity="0.9"/>
   </g>
 
-  <!-- Spinner, centered on the card -->
-  <g class="spinner">
-    <g transform="translate(304.775 164.775) scale(0.729)">
-      <path class="path" d="M45 25a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0"/>
-    </g>
+  <!-- Spinner + label pairs: shuffle in sequence, centered on the card -->
+  <g class="pair p1">
+    <g transform="translate(289.38 164.775) scale(0.729)"><path class="path" d="M45 25a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0"/></g>
+    <text class="label" x="350.62" y="192" textLength="160.0" lengthAdjust="spacing">Loading user</text>
   </g>
-
-  <!-- Labels: each a fresh element in the library, so each ascends in -->
-  <text class="label l1" x="366" y="192">Loading user</text>
-  <text class="label l2" x="366" y="192">Loading posts</text>
-  <text class="label l3" x="366" y="192">Loading comments</text>
-  <text class="label l4" x="366" y="192">Almost done</text>
+  <g class="pair p2">
+    <g transform="translate(282.77 164.775) scale(0.729)"><path class="path" d="M45 25a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0"/></g>
+    <text class="label" x="344.02" y="192" textLength="173.2" lengthAdjust="spacing">Loading posts</text>
+  </g>
+  <g class="pair p3">
+    <g transform="translate(252.12 164.775) scale(0.729)"><path class="path" d="M45 25a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0"/></g>
+    <text class="label" x="313.38" y="192" textLength="234.5" lengthAdjust="spacing">Loading comments</text>
+  </g>
+  <g class="pair p4">
+    <g transform="translate(292.27 164.775) scale(0.729)"><path class="path" d="M45 25a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0"/></g>
+    <text class="label" x="353.52" y="192" textLength="154.2" lengthAdjust="spacing">Almost done</text>
+  </g>
 </svg>

@@ -2,6 +2,13 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- **Demo hero matches 4.2.** `assets/demo.svg` now shows the pan-and-fade shuffle: each spinner and label pair pans up and fades out before the next rises in, centered as the library centers it, and the last pair pans out as the overlay fades. Each pair has its own spinner copy on one shared dash timeline, so the arc stays continuous.
+- `docs/index.html`: the labeled-jobs copy describes the shuffle, and the reduced-motion note no longer mentions a rotation (the spinner has not rotated since 4.1.6) and says swaps and hide are instant.
+
 ## [4.2.0] — 2026-12-17
 
 ### Changed
