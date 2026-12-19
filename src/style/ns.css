@@ -3,49 +3,33 @@
  * reading. Measure the gzipped size before and after you change it.
  * The build removes comments and whitespace and leaves the rest as written.
  */
-.ns div {
-  white-space: nowrap;
-  max-width: min(40rem, 80% - 0.9em);
-  text-overflow: ellipsis;
-  overflow: hidden;
+/* No specificity, so a position set by the page wins */
+:where(:has(> .ns)) {
+  position: relative;
 }
 
-.ns div:empty {
-  display: none;
-}
-
-/* Only the dash moves. Nothing rotates, so the spinner cannot wobble (#52). */
-.ns svg {
-  animation: ns 2s linear infinite;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-dasharray: 1 21;
-  stroke: currentColor;
-  width: 0.9em;
-  filter: drop-shadow(
-    0 0 0.07rem var(--ns-shadow-color, light-dark(#00000040, #ffffff59))
-  );
-  fill: none;
+body > .ns {
+  position: fixed;
 }
 
 .ns {
+  position: absolute;
+  border-radius: inherit;
   display: flex;
-  backdrop-filter: var(--ns-blur, blur(5px));
-  place-content: center;
-  inset: 0;
-  place-items: center;
   gap: 0.9em;
+  place-items: center;
+  place-content: center;
+  z-index: var(--ns-z-index, 9999999999);
   font:
     var(--ns-weight, 400) var(--ns-size, 20px)
       var(--ns-font, Inter, Helvetica, Arial),
     sans-serif;
-  border-radius: inherit;
+  inset: 0;
   -webkit-backdrop-filter: var(--ns-blur, blur(5px));
-  position: absolute;
-  z-index: var(--ns-z-index, 9999999999);
+  backdrop-filter: var(--ns-blur, blur(5px));
+  background: var(--ns-bg, light-dark(#ffffffe6, #09090bd9));
   text-shadow: 0 0 0.07rem
     var(--ns-shadow-color, light-dark(#00000040, #ffffff59));
-  background: var(--ns-bg, light-dark(#ffffffe6, #09090bd9));
   color: var(--ns-color, light-dark(#2f4f4f, #fafafa));
   color-scheme: light dark;
 }
@@ -58,15 +42,6 @@
   color-scheme: dark;
 }
 
-/* No specificity, so a position set by the page wins */
-:where(:has(> .ns)) {
-  position: relative;
-}
-
-body > .ns {
-  position: fixed;
-}
-
 @keyframes ns {
   50% {
     stroke-dasharray: 16 6;
@@ -74,6 +49,31 @@ body > .ns {
   to {
     stroke-dashoffset: -44;
   }
+}
+
+/* Only the dash moves. Nothing rotates, so the spinner cannot wobble (#52). */
+.ns svg {
+  animation: ns 2s linear infinite;
+  stroke-dasharray: 1 21;
+  stroke-linecap: round;
+  width: 0.9em;
+  filter: drop-shadow(
+    0 0 0.07rem var(--ns-shadow-color, light-dark(#00000040, #ffffff59))
+  );
+  stroke-width: 1.4;
+  stroke: currentColor;
+  fill: none;
+}
+
+.ns div:empty {
+  display: none;
+}
+
+.ns div {
+  white-space: nowrap;
+  max-width: min(40rem, 80% - 0.9em);
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

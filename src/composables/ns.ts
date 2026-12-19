@@ -26,9 +26,9 @@ interface Splash extends HTMLElement {
 
 // Attribute order is chosen for compression, see ns.css.
 const MARKUP =
-  '<div role=status class=ns aria-live=polite><style>' +
+  '<div role=status aria-live=polite class=ns><style>' +
   css +
-  '</style><svg viewBox="-4.5 -4.5 9 9" aria-hidden=true><circle r=3.5 /></svg><div></div></div>'
+  '</style><svg viewBox="-4.5 -4.5 9 9" aria-hidden=true><circle r=3.5></svg><div></div></div>'
 
 let lastId = 0
 
@@ -45,7 +45,8 @@ const play = (el: Element, from: string | number, delay?: number) =>
 
 const remove = (splash: Splash) => {
   live = live.filter((other) => other !== splash)
-  if (splash.parentElement) splash.parentElement.ariaBusy = null
+  // Other code may have removed it already
+  ;((splash.parentNode as Element) || splash).ariaBusy = null
   splash.remove()
 }
 
@@ -57,9 +58,10 @@ const leave = (splash?: Splash) => {
       !(splash as Partial<Element>).animate ||
       matchMedia('(prefers-reduced-motion:reduce)').matches
     )
-      return remove(splash)
-    splash.x = splash.animate({ opacity: 0 }, 300)
-    splash.x.onfinish = () => remove(splash)
+      remove(splash)
+    else
+      (splash.x = splash.animate({ opacity: 0 }, 300)).onfinish = () =>
+        remove(splash)
   }
   if (TIMING && (now as number) < splash.v) remove(splash)
   else if (TIMING && splash.u > (now as number))
@@ -82,13 +84,13 @@ export const useNs = ({
     const host = (inside as Element)?.prepend
       ? (inside as Element)
       : document.querySelector((inside as string) || 'body')
-    if (!host) return null
+    if (!host) return host
 
     let splash = live.find((other) => other.parentNode === host)
     if (!splash) {
       host.insertAdjacentHTML('afterbegin', MARKUP)
       splash = host.firstChild as Splash
-      host.ariaBusy = 'true'
+      host.ariaBusy = true as unknown as string
       splash.i = ++lastId
       live.push(splash)
       play(splash, 0, TIMING ? showDelay : 0)
