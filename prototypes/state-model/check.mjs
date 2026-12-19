@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
-const out = path.join(import.meta.dirname, 'out')
+const out = process.env.OUT ?? path.join(import.meta.dirname, 'out')
 const files = fs.readdirSync(out).filter((f) => /\.(cjs|iife)\.js$/.test(f)).map((f) => [f, fs.readFileSync(path.join(out, f), 'utf8')])
 if (process.argv[2]) files.unshift(['4.2.2 (control).cjs.js', fs.readFileSync(process.argv[2], 'utf8')])
 
