@@ -1,6 +1,6 @@
 {
   "name": "nanosplash",
-  "version": "4.2.2",
+  "version": "5.0.0",
   "private": false,
   "description": "The tiny loading screen for web artisans",
   "keywords": [
@@ -54,7 +54,8 @@
   },
   "scripts": {
     "dev": "vp dev",
-    "build": "bun run build:es && bun run build:cjs && bun run build:iife && bun run build:docs",
+    "build": "bun run build:es && bun run build:cjs && bun run build:iife && bun run build:docs && bun run size",
+    "size": "bun ./scripts/check-size.ts",
     "build:es": "tsc && entry=./src/composables/ns.ts format=es vp build -m production --outDir ./dist/es",
     "build:cjs": "tsc && entry=./src/composables/ns.ts format=cjs vp build -m production --outDir ./dist/cjs",
     "build:iife": "tsc && entry=./src/iife.ts format=iife vp build -m production --outDir ./dist/iife",

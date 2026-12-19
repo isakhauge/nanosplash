@@ -571,8 +571,8 @@
         </div>
         <h1>The tiny loading screen for web artisans.</h1>
         <p class="hero-sub">
-          Every demo below runs the <strong>real library</strong> — the same ~2
-          kB gzipped bundle that ships from npm. Two functions, zero
+          Every demo below runs the <strong>real library</strong> — the same
+          ~1.3 kB gzipped code that ships from npm. Two functions, zero
           dependencies, full control.
         </p>
         <div class="hero-actions">
@@ -582,7 +582,7 @@
           </button>
         </div>
         <div class="stat-row">
-          <span><b>2.1 kB</b> gzipped</span>
+          <span><b>1.3 kB</b> gzipped</span>
           <span><b>2</b> functions</span>
           <span><b>0</b> dependencies</span>
           <span><b>100%</b> test coverage</span>
@@ -734,10 +734,9 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
         <span class="eyebrow">--ns-* custom properties</span>
         <h2>Theming</h2>
         <p>
-          Every visual knob is a public CSS custom property with defaults
-          declared on <code>:where(:root)</code> — zero specificity, so your
-          overrides always win. Adjust these while the splash is showing;
-          changes apply live.
+          Every visual knob is a public CSS custom property whose default
+          applies only where you set nothing, so your overrides always win.
+          Adjust these while the splash is showing; changes apply live.
         </p>
         <div class="preset-row">
           <button data-preset="default">Default</button>
