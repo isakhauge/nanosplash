@@ -4,25 +4,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Nanosplash Workbench</title>
+    <title>Nanosplash · The art of the wait</title>
+    <meta
+      name="description"
+      content="The tiny loading screen for web artisans."
+    />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
     />
     <style>
       :root {
         --bg: #ffffff;
-        --surface: #ffffff;
-        --stage: #fafafa;
-        --text: #09090b;
-        --muted: #71717a;
-        --accent: #18181b;
-        --accent-deep: #18181b;
-        --accent-soft: #f4f4f5;
-        --line: #e4e4e7;
-        --primary: #18181b;
-        --primary-fg: #fafafa;
-        --ring: #a1a1aa;
+        --surface: #f5f5f5;
+        --stage: #ffffff;
+        --text: #1d1d1d;
+        --muted: #626266;
+        --accent: #1187a0;
+        --accent-deep: #0b6474;
+        --accent-soft: #e0f3f1;
+        --line: #dfe5e5;
+        --primary: #0b6474;
+        --primary-fg: #ffffff;
+        --ring: #1187a0;
         --code-bg: #09090b;
         --code-border: #09090b;
         --code-text: #d4d4d8;
@@ -32,30 +36,32 @@
         --code-cm: #52525b;
         --good: #09090b;
         --bad: #dc2626;
-        --shadow: 0 1px 2px #09090b0a;
+        --shadow: none;
+        --glow: #8fe0dc80;
+        --word: linear-gradient(90deg, #075a70, #1187a0, #2aa9a6);
         /*
          * Theme the splash via its public API. Light/dark backdrop colors
-         * now ship with Nanosplash itself (data-theme aware), so the demo
-         * only overrides the font.
+         * ship with Nanosplash itself (data-theme aware), so the demos only
+         * override the font. The opening splash adds the liquid theme.
          */
         --ns-font: 'Inter', sans-serif;
       }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme='light']) {
-          --bg: #09090b;
-          --surface: #0f0f11;
-          --stage: #18181b;
-          --text: #fafafa;
-          --muted: #a1a1aa;
-          --accent: #e4e4e7;
-          --accent-deep: #e4e4e7;
-          --accent-soft: #27272a;
-          --line: #27272a;
-          --primary: #fafafa;
-          --primary-fg: #18181b;
-          --ring: #52525b;
-          --code-bg: #0f0f11;
-          --code-border: #27272a;
+          --bg: #000000;
+          --surface: #0e1113;
+          --stage: #151b1f;
+          --text: #f5f5f5;
+          --muted: #a1a1a6;
+          --accent: #3fbfd0;
+          --accent-deep: #7fe3cf;
+          --accent-soft: #10302f;
+          --line: #232b2f;
+          --primary: #8fe6d6;
+          --primary-fg: #04211f;
+          --ring: #3fbfd0;
+          --code-bg: #080b0c;
+          --code-border: #232b2f;
           --code-text: #d4d4d8;
           --code-str: #fafafa;
           --code-kw: #fafafa;
@@ -63,24 +69,26 @@
           --code-cm: #63636b;
           --good: #fafafa;
           --bad: #f87171;
+          --glow: #1b8fa880;
+          --word: linear-gradient(90deg, #e9fffa, #9fe9e0, #6fd3dc);
           --shadow: none;
         }
       }
       :root[data-theme='dark'] {
-        --bg: #09090b;
-        --surface: #0f0f11;
-        --stage: #18181b;
-        --text: #fafafa;
-        --muted: #a1a1aa;
-        --accent: #e4e4e7;
-        --accent-deep: #e4e4e7;
-        --accent-soft: #27272a;
-        --line: #27272a;
-        --primary: #fafafa;
-        --primary-fg: #18181b;
-        --ring: #52525b;
-        --code-bg: #0f0f11;
-        --code-border: #27272a;
+        --bg: #000000;
+        --surface: #0e1113;
+        --stage: #151b1f;
+        --text: #f5f5f5;
+        --muted: #a1a1a6;
+        --accent: #3fbfd0;
+        --accent-deep: #7fe3cf;
+        --accent-soft: #10302f;
+        --line: #232b2f;
+        --primary: #8fe6d6;
+        --primary-fg: #04211f;
+        --ring: #3fbfd0;
+        --code-bg: #080b0c;
+        --code-border: #232b2f;
         --code-text: #d4d4d8;
         --code-str: #fafafa;
         --code-kw: #fafafa;
@@ -88,6 +96,8 @@
         --code-cm: #63636b;
         --good: #fafafa;
         --bad: #f87171;
+        --glow: #1b8fa880;
+        --word: linear-gradient(90deg, #e9fffa, #9fe9e0, #6fd3dc);
         --shadow: none;
       }
 
@@ -109,37 +119,81 @@
         padding: 0 24px 96px;
       }
 
+      /* ---------- Opening splash ---------- */
+      /* Liquid theme, with an opaque backdrop because nothing is behind it */
+      body.liquid {
+        --ns-color: #0b6474;
+        --ns-size: 28px;
+        --ns-weight: 300;
+        --ns-bg: var(--bg);
+        --ns-shadow-color: #1187a040;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) body.liquid {
+          --ns-color: #8fe6d6;
+          --ns-shadow-color: #3fbfd080;
+        }
+      }
+      :root[data-theme='dark'] body.liquid {
+        --ns-color: #8fe6d6;
+        --ns-shadow-color: #3fbfd080;
+      }
+      .wrap {
+        transition: opacity 0.6s ease-out;
+      }
+      body.opening .wrap {
+        opacity: 0;
+        transition: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .wrap {
+          transition: none;
+        }
+      }
+
       /* ---------- Hero ---------- */
       .hero {
         position: relative;
-        padding: 64px 0 64px;
+        padding: 72px 0 88px;
+        text-align: center;
+      }
+      .hero::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0 0 auto;
+        height: 420px;
+        background: radial-gradient(closest-side, var(--glow), transparent);
       }
       .topbar {
         display: flex;
         justify-content: flex-end;
         padding-top: 20px;
       }
-      .hero-kicker {
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 12.5px;
-        letter-spacing: 0.06em;
-        color: var(--muted);
-      }
       h1 {
-        font-family: 'Inter', -apple-system, sans-serif;
         font-weight: 700;
-        font-size: clamp(38px, 6.5vw, 64px);
-        line-height: 1.08;
-        letter-spacing: -0.035em;
-        margin: 10px 0 18px;
-        text-wrap: balance;
-        position: relative;
+        font-size: clamp(52px, 13vw, 136px);
+        line-height: 1.12;
+        letter-spacing: -0.045em;
+        margin: 0;
+        padding-right: 0.045em;
+        background: var(--word);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+      .tagline {
+        font-weight: 300;
+        font-size: clamp(24px, 4.4vw, 42px);
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        margin: 0 0 28px;
       }
       .hero-sub {
         max-width: 34em;
         color: var(--muted);
         font-size: 18px;
-        margin: 0 0 32px;
+        margin: 0 auto 32px;
       }
       .hero-sub strong {
         color: var(--text);
@@ -148,11 +202,13 @@
       .hero-actions {
         display: flex;
         align-items: center;
+        justify-content: center;
         gap: 16px;
         flex-wrap: wrap;
       }
       .stat-row {
         display: flex;
+        justify-content: center;
         gap: 24px;
         margin-top: 40px;
         flex-wrap: wrap;
@@ -173,8 +229,8 @@
         color: var(--text);
         background: var(--surface);
         border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 9px 14px;
+        border-radius: 999px;
+        padding: 9px 16px;
         cursor: pointer;
         box-shadow: 0 1px 2px #09090b08;
         transition: background 0.15s;
@@ -228,11 +284,10 @@
       /* ---------- Panels ---------- */
       section.panel {
         background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: 28px;
         box-shadow: var(--shadow);
-        padding: 28px;
-        margin-top: 20px;
+        padding: clamp(24px, 5vw, 48px);
+        margin-top: 24px;
       }
       .eyebrow {
         display: inline-block;
@@ -249,9 +304,10 @@
       h2 {
         font-family: 'Inter', -apple-system, sans-serif;
         font-weight: 700;
-        font-size: 24px;
-        letter-spacing: -0.025em;
-        margin: 0 0 6px;
+        font-size: clamp(30px, 5vw, 44px);
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        margin: 0 0 12px;
         text-wrap: balance;
       }
       .panel > p {
@@ -535,6 +591,44 @@
     </style>
   </head>
   <body>
+    <script>
+(function(){var e=()=>globalThis.document,t=()=>e().body,n=e=>Array.from(e),r=(e,t)=>n(e.querySelectorAll(t)),i=(e,t)=>r(e,t)[0]??null,a=t=>t instanceof Element?t:i(e(),t),o=(t,...n)=>{let r=e().createElement(`div`);return t&&r.classList.add(t),r.append(...n),r},s=e=>{let t=o();return t.innerHTML=e,t.firstChild},c={ns:`ns`,nsHost:`nsh`,nsText:`nst`,nsSpinner:`nss`},l={ns:`.`+c.ns,nsHost:`.`+c.nsHost,nsText:`.`+c.nsText,nsSpinner:`.`+c.nsSpinner},u=`4.2.2`,d=1,f=e=>Array.isArray(e)&&typeof e[1]==`function`,p=300,m=13,h=[{opacity:0,transform:`translateY(${m}px)`},{opacity:1,transform:`none`}],g=[{opacity:0,transform:`translateY(-${m}px)`}],_=()=>globalThis.matchMedia?.(`(prefers-reduced-motion: reduce)`).matches??!1,v=()=>typeof Element.prototype.animate==`function`&&!_(),y=(e,t,n,r)=>e.map(e=>e.animate(t,{duration:p,easing:n,fill:`forwards`,pseudoElement:r})),b=e=>Promise.all(e.map(e=>e.finished.catch(()=>void 0))),x=e=>e?.forEach(e=>e.cancel());window.useNs=p=>{let m=()=>r(e(),l.ns),_=()=>{let e=s(`<svg viewBox="0 0 50 50"><path class=path fill=none d="M45 25${`a20 20 0 0 1-40 0a20 20 0 0 1 40 0`.repeat(8)}"/></svg>`);e.setAttribute(`aria-hidden`,`true`);let t=o(c.ns,o(c.nsSpinner,e),o(c.nsText));return t.setAttribute(`role`,`status`),t.setAttribute(`aria-live`,`polite`),t.nsId=d++,t},S=e=>e.nsHideTimer!==void 0||e.nsExit!==void 0,C=()=>m().filter(e=>!S(e)).sort((e,t)=>e.nsId-t.nsId),w=()=>C()[0]??null,T=e=>[i(e,l.nsSpinner),i(e,l.nsText)],E=(e,t)=>{i(e,l.nsText).textContent=t},D=async e=>{let t=T(e),n=t[1];if(!v())E(e,e.nsLabel);else{e.nsShuffling=!0;try{for(;n.textContent!==e.nsLabel&&!e.nsExit;){let n=y(t,g,`ease-in`);if(await b(n),e.nsExit)break;E(e,e.nsLabel);let r=y(t,h,`ease-out`);x(n),await b(r),x(r)}}finally{e.nsShuffling=!1}}},O=(e,t)=>{let n=e.nsLabel;e.nsLabel=t||``,n===void 0?E(e,e.nsLabel):!e.nsShuffling&&i(e,l.nsText)?.textContent!==e.nsLabel&&D(e)},k=(e,t)=>{let n=t.firstElementChild;n?t.insertBefore(e,n):t.append(e),t.classList.add(c.nsHost),t.setAttribute(`aria-busy`,`true`)},A=(e,t)=>{e.nsShownAt=performance.now(),e.nsShowDelay=p?.showDelay??0,e.nsMinDuration=p?.minDuration??0,t.style.setProperty(`--ns-show-delay`,e.nsShowDelay+`ms`)},j=e=>n(e.children).find(e=>e.classList.contains(c.ns)),M=(e,n)=>{let r=n?a(n):t();if(!r)return null;z();let i,o=j(r);return o?(i=o,clearTimeout(i.nsHideTimer),i.nsHideTimer=void 0,x(i.nsExit),i.nsExit=void 0):(i=_(),k(i,r)),A(i,r),O(i,e??``),i.nsId},N=e=>{let t=e.parentElement;t&&(t.classList.remove(c.nsHost),t.removeAttribute(`aria-busy`),t.style.removeProperty(`--ns-show-delay`)),e.remove()},P=e=>{let t=e.parentElement;if(!v()||!t){N(e);return}let n=[...y(T(e),g,`ease-in`),...y([t],[{opacity:0}],`ease-in`,`::before`)];e.nsExit=n,b(n).then(()=>{e.nsExit===n&&(e.nsExit=void 0,N(e),x(n))})},F=e=>{if(!e||S(e))return;let t=e.nsShowDelay??0,n=performance.now()-((e.nsShownAt??0)+t),r=t>0&&n<0,i=(e.nsMinDuration??0)-n;r?N(e):i>0?e.nsHideTimer=setTimeout(()=>{e.nsHideTimer=void 0,P(e)},i):P(e)},I=e=>m().find(t=>t.nsId===e)??null,L=e=>{e===`*`?m().forEach(F):F(typeof e==`number`?I(e):w())},R=()=>s(`<style id="ns">@keyframes nsDash{0%{stroke-dasharray:1 1100;stroke-dashoffset:0}12.5%{stroke-dasharray:90 1100;stroke-dashoffset:-65.46px}25%{stroke-dasharray:1 1100;stroke-dashoffset:-219.91px}37.5%{stroke-dasharray:90 1100;stroke-dashoffset:-285.37px}50%{stroke-dasharray:1 1100;stroke-dashoffset:-439.82px}62.5%{stroke-dasharray:90 1100;stroke-dashoffset:-505.28px}75%{stroke-dasharray:1 1100;stroke-dashoffset:-659.73px}87.5%{stroke-dasharray:90 1100;stroke-dashoffset:-725.19px}to{stroke-dasharray:1 1100;stroke-dashoffset:-879.65px}}@keyframes nsSpin{to{stroke-dashoffset:-125.66px}}@keyframes nsFade{0%{opacity:0}to{opacity:1}}@keyframes nsAscend{0%{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}:where(:root){--ns-color:DarkSlateGray;--ns-size:20px;--ns-font:"Inter", "Helvetica", "Arial";--ns-weight:400;--ns-bg:#ffffffe6;--ns-z-index:10000000000;--ns-blur:blur(5px);--ns-shadow-color:#00000040;--ns-show-delay:0s}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])){--ns-color:#fafafa;--ns-bg:#09090bd9;--ns-shadow-color:#ffffff59}}:where(:root[data-theme=dark]){--ns-color:#fafafa;--ns-bg:#09090bd9;--ns-shadow-color:#ffffff59}.nsh{--ns-rel-size:calc(var(--ns-size) * .9);z-index:var(--ns-z-index);position:relative}.nsh:before{animation:.2s linear backwards nsFade;animation-delay:var(--ns-show-delay);content:"";background-color:var(--ns-bg);width:100%;height:100%;-webkit-backdrop-filter:var(--ns-blur);backdrop-filter:var(--ns-blur);z-index:calc(var(--ns-z-index) + 1);border-radius:inherit;position:absolute;bottom:0;right:0}body.nsh:before,body.nsh>.ns{position:fixed;inset:0}.ns{width:100%;height:100%;z-index:calc(var(--ns-z-index) + 2);animation:2s backwards nsFade;animation-delay:var(--ns-show-delay);justify-content:center;align-items:center;gap:var(--ns-rel-size);display:flex;position:absolute;bottom:0;right:0}.nst{color:var(--ns-color);font-size:var(--ns-size);font-family:var(--ns-font), sans-serif;font-weight:var(--ns-weight);max-width:calc(80% - var(--ns-rel-size));white-space:nowrap;text-overflow:ellipsis;text-shadow:0 0 .06rem var(--ns-shadow-color);filter:drop-shadow(0 0 .07rem var(--ns-shadow-color));animation:.5s backwards nsAscend;animation-delay:var(--ns-show-delay);overflow:hidden}.nst:empty{display:none}body.nsh>.ns .nst{max-width:min(40rem,80dvw)}.nss{width:var(--ns-rel-size);height:var(--ns-rel-size);animation:.5s backwards nsAscend;animation-delay:var(--ns-show-delay);filter:drop-shadow(0 0 .07rem var(--ns-shadow-color));display:block}.nss>svg{width:inherit;height:inherit;stroke-width:8px;display:block}.nss .path{fill:none;stroke:var(--ns-color);stroke-linecap:round;stroke-dasharray:1 1100;animation:6s ease-in-out infinite nsDash}@media (prefers-reduced-motion:reduce){.ns,.nst,.nss,.nsh:before{animation-duration:0s}.nss .path{stroke-dasharray:90 1100;animation:6s linear infinite nsSpin}}</style>`),z=()=>{let t=i(e(),`#ns`),n=R();t?t.textContent!==n.textContent&&t.replaceWith(n):e().head.append(n)},B=async(e,t)=>{if(e.length===0)return[];let n=[],r=null;try{for(let[i,a]of e)r=M(i,t),n.push(await a())}finally{r!==null&&L(r)}return n};return{show:((e,t)=>f(e)?B([e],t).then(e=>e[0]):Array.isArray(e)?B(e,t):M(e,t)),hide:L,version:u}}})();
+</script>
+    <script>
+      /*
+       * The opening: a real splash, before the first paint of the page.
+       * Runs first in <body>, so the page never shows before it.
+       */
+      window.playOpening = (function () {
+        var ns = window.useNs()
+        var playing = false
+        try {
+          var t = localStorage.getItem('nanosplash-demo-theme')
+          if (t === 'dark' || t === 'light')
+            document.documentElement.setAttribute('data-theme', t)
+        } catch (e) {}
+        return function () {
+          if (playing) return
+          playing = true
+          var body = document.body
+          body.classList.add('liquid', 'opening')
+          var id = ns.show('The art')
+          setTimeout(function () {
+            ns.show('of the wait')
+          }, 600)
+          setTimeout(function () {
+            ns.hide(id)
+            body.classList.remove('opening')
+            // Keep the theme until the splash has faded out (300 ms)
+            setTimeout(function () {
+              body.classList.remove('liquid')
+              playing = false
+            }, 400)
+          }, 1500)
+        }
+      })()
+      window.playOpening()
+    </script>
     <div class="wrap">
       <div class="topbar">
         <button class="icon-btn" id="theme-btn" aria-label="Toggle color theme">
@@ -567,23 +661,21 @@
         </button>
       </div>
       <header class="hero">
-        <div class="hero-kicker">
-          nanosplash@4.2.2 · live on this page
-        </div>
-        <h1>The tiny loading screen for web artisans.</h1>
+        <h1>Nanosplash</h1>
+        <p class="tagline">The art of the wait</p>
         <p class="hero-sub">
-          Every demo below runs the <strong>real library</strong> — the same ~2
-          kB gzipped bundle that ships from npm. Two functions, zero
-          dependencies, full control.
+          The tiny loading screen for web artisans. Every demo below runs the
+          <strong>real library</strong>, the same code that ships from npm.
         </p>
         <div class="hero-actions">
-          <button class="primary" id="hero-splash">Make a splash</button>
+          <button class="primary" id="hero-splash">Play it again</button>
           <button class="ghost" id="hero-splash-scroll">
             Scroll down &amp; splash
           </button>
         </div>
         <div class="stat-row">
-          <span><b>2.1 kB</b> gzipped</span>
+          <span><b>v4.2.2</b></span>
+          <span><b>2.6 kB</b> gzipped</span>
           <span><b>2</b> functions</span>
           <span><b>0</b> dependencies</span>
           <span><b>100%</b> test coverage</span>
@@ -592,7 +684,7 @@
 
       <section class="panel">
         <span class="eyebrow">show(label?) · hide(id?)</span>
-        <h2>Show it, hide it</h2>
+        <h2>Show. Hide. Done.</h2>
         <p>
           A splash over the whole page covers the viewport — nothing beneath it
           moves, and neither does your scroll position.
@@ -613,7 +705,7 @@ ns.<span class="f">hide</span>(id)  <span class="c">// or ns.hide() for oldest, 
 
       <section class="panel">
         <span class="eyebrow">show(label, inside)</span>
-        <h2>Scoped to any container</h2>
+        <h2>Any space. Any size.</h2>
         <p>
           Pass an element, a CSS selector, or a ref as the second argument. A
           container that already holds a splash <strong>recycles</strong> it —
@@ -667,7 +759,7 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
 
       <section class="panel">
         <span class="eyebrow">show([label, job])</span>
-        <h2>Labeled jobs</h2>
+        <h2>Every step, named.</h2>
         <p>
           Hand <code>show()</code> a <code>[label, job]</code> pair and it runs
           the work under the splash, auto-hiding when it settles. An array of
@@ -695,7 +787,7 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
 
       <section class="panel">
         <span class="eyebrow">useNs({ showDelay, minDuration })</span>
-        <h2>Anti-flicker timing</h2>
+        <h2>No flicker. Just flow.</h2>
         <p>
           Two sins of loading screens: the flash of spinner on a fast operation,
           and the sub-100&nbsp;ms blink. <code>showDelay</code> keeps the splash
@@ -733,7 +825,7 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
 
       <section class="panel">
         <span class="eyebrow">--ns-* custom properties</span>
-        <h2>Theming</h2>
+        <h2>Make it yours.</h2>
         <p>
           Every visual knob is a public CSS custom property with defaults
           declared on <code>:where(:root)</code> — zero specificity, so your
@@ -742,6 +834,7 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
         </p>
         <div class="preset-row">
           <button data-preset="default">Default</button>
+          <button data-preset="liquid">Liquid</button>
           <button data-preset="ink">Ink</button>
           <button data-preset="glass">Glass</button>
           <button data-preset="terminal">Terminal</button>
@@ -768,12 +861,9 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
           <label
             >--ns-font
             <select id="t-font">
-              <option value='"Inter", sans-serif'>Public Sans</option>
-              <option value='"Inter", -apple-system, sans-serif'>
-                Bricolage Grotesque
-              </option>
+              <option value='"Inter", sans-serif'>Inter</option>
               <option value='"JetBrains Mono", ui-monospace, monospace'>
-                Spline Sans Mono
+                JetBrains Mono
               </option>
             </select>
           </label>
@@ -796,7 +886,7 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
 
       <section class="panel">
         <span class="eyebrow">role="status" · aria-live · aria-busy</span>
-        <h2>Accessible by default</h2>
+        <h2>Calm for everyone.</h2>
         <p>
           The splash is a proper live region — no configuration required. Press
           the button and the chips below light up as each attribute is verified
@@ -831,9 +921,6 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
       </footer>
     </div>
 
-    <script>
-(function(){var e=()=>globalThis.document,t=()=>e().body,n=e=>Array.from(e),r=(e,t)=>n(e.querySelectorAll(t)),i=(e,t)=>r(e,t)[0]??null,a=t=>t instanceof Element?t:i(e(),t),o=(t,...n)=>{let r=e().createElement(`div`);return t&&r.classList.add(t),r.append(...n),r},s=e=>{let t=o();return t.innerHTML=e,t.firstChild},c={ns:`ns`,nsHost:`nsh`,nsText:`nst`,nsSpinner:`nss`},l={ns:`.`+c.ns,nsHost:`.`+c.nsHost,nsText:`.`+c.nsText,nsSpinner:`.`+c.nsSpinner},u=`4.2.2`,d=1,f=e=>Array.isArray(e)&&typeof e[1]==`function`,p=300,m=13,h=[{opacity:0,transform:`translateY(${m}px)`},{opacity:1,transform:`none`}],g=[{opacity:0,transform:`translateY(-${m}px)`}],_=()=>globalThis.matchMedia?.(`(prefers-reduced-motion: reduce)`).matches??!1,v=()=>typeof Element.prototype.animate==`function`&&!_(),y=(e,t,n,r)=>e.map(e=>e.animate(t,{duration:p,easing:n,fill:`forwards`,pseudoElement:r})),b=e=>Promise.all(e.map(e=>e.finished.catch(()=>void 0))),x=e=>e?.forEach(e=>e.cancel());window.useNs=p=>{let m=()=>r(e(),l.ns),_=()=>{let e=s(`<svg viewBox="0 0 50 50"><path class=path fill=none d="M45 25${`a20 20 0 0 1-40 0a20 20 0 0 1 40 0`.repeat(8)}"/></svg>`);e.setAttribute(`aria-hidden`,`true`);let t=o(c.ns,o(c.nsSpinner,e),o(c.nsText));return t.setAttribute(`role`,`status`),t.setAttribute(`aria-live`,`polite`),t.nsId=d++,t},S=e=>e.nsHideTimer!==void 0||e.nsExit!==void 0,C=()=>m().filter(e=>!S(e)).sort((e,t)=>e.nsId-t.nsId),w=()=>C()[0]??null,T=e=>[i(e,l.nsSpinner),i(e,l.nsText)],E=(e,t)=>{i(e,l.nsText).textContent=t},D=async e=>{let t=T(e),n=t[1];if(!v())E(e,e.nsLabel);else{e.nsShuffling=!0;try{for(;n.textContent!==e.nsLabel&&!e.nsExit;){let n=y(t,g,`ease-in`);if(await b(n),e.nsExit)break;E(e,e.nsLabel);let r=y(t,h,`ease-out`);x(n),await b(r),x(r)}}finally{e.nsShuffling=!1}}},O=(e,t)=>{let n=e.nsLabel;e.nsLabel=t||``,n===void 0?E(e,e.nsLabel):!e.nsShuffling&&i(e,l.nsText)?.textContent!==e.nsLabel&&D(e)},k=(e,t)=>{let n=t.firstElementChild;n?t.insertBefore(e,n):t.append(e),t.classList.add(c.nsHost),t.setAttribute(`aria-busy`,`true`)},A=(e,t)=>{e.nsShownAt=performance.now(),e.nsShowDelay=p?.showDelay??0,e.nsMinDuration=p?.minDuration??0,t.style.setProperty(`--ns-show-delay`,e.nsShowDelay+`ms`)},j=e=>n(e.children).find(e=>e.classList.contains(c.ns)),M=(e,n)=>{let r=n?a(n):t();if(!r)return null;z();let i,o=j(r);return o?(i=o,clearTimeout(i.nsHideTimer),i.nsHideTimer=void 0,x(i.nsExit),i.nsExit=void 0):(i=_(),k(i,r)),A(i,r),O(i,e??``),i.nsId},N=e=>{let t=e.parentElement;t&&(t.classList.remove(c.nsHost),t.removeAttribute(`aria-busy`),t.style.removeProperty(`--ns-show-delay`)),e.remove()},P=e=>{let t=e.parentElement;if(!v()||!t){N(e);return}let n=[...y(T(e),g,`ease-in`),...y([t],[{opacity:0}],`ease-in`,`::before`)];e.nsExit=n,b(n).then(()=>{e.nsExit===n&&(e.nsExit=void 0,N(e),x(n))})},F=e=>{if(!e||S(e))return;let t=e.nsShowDelay??0,n=performance.now()-((e.nsShownAt??0)+t),r=t>0&&n<0,i=(e.nsMinDuration??0)-n;r?N(e):i>0?e.nsHideTimer=setTimeout(()=>{e.nsHideTimer=void 0,P(e)},i):P(e)},I=e=>m().find(t=>t.nsId===e)??null,L=e=>{e===`*`?m().forEach(F):F(typeof e==`number`?I(e):w())},R=()=>s(`<style id="ns">@keyframes nsDash{0%{stroke-dasharray:1 1100;stroke-dashoffset:0}12.5%{stroke-dasharray:90 1100;stroke-dashoffset:-65.46px}25%{stroke-dasharray:1 1100;stroke-dashoffset:-219.91px}37.5%{stroke-dasharray:90 1100;stroke-dashoffset:-285.37px}50%{stroke-dasharray:1 1100;stroke-dashoffset:-439.82px}62.5%{stroke-dasharray:90 1100;stroke-dashoffset:-505.28px}75%{stroke-dasharray:1 1100;stroke-dashoffset:-659.73px}87.5%{stroke-dasharray:90 1100;stroke-dashoffset:-725.19px}to{stroke-dasharray:1 1100;stroke-dashoffset:-879.65px}}@keyframes nsSpin{to{stroke-dashoffset:-125.66px}}@keyframes nsFade{0%{opacity:0}to{opacity:1}}@keyframes nsAscend{0%{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}:where(:root){--ns-color:DarkSlateGray;--ns-size:20px;--ns-font:"Inter", "Helvetica", "Arial";--ns-weight:400;--ns-bg:#ffffffe6;--ns-z-index:10000000000;--ns-blur:blur(5px);--ns-shadow-color:#00000040;--ns-show-delay:0s}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])){--ns-color:#fafafa;--ns-bg:#09090bd9;--ns-shadow-color:#ffffff59}}:where(:root[data-theme=dark]){--ns-color:#fafafa;--ns-bg:#09090bd9;--ns-shadow-color:#ffffff59}.nsh{--ns-rel-size:calc(var(--ns-size) * .9);z-index:var(--ns-z-index);position:relative}.nsh:before{animation:.2s linear backwards nsFade;animation-delay:var(--ns-show-delay);content:"";background-color:var(--ns-bg);width:100%;height:100%;-webkit-backdrop-filter:var(--ns-blur);backdrop-filter:var(--ns-blur);z-index:calc(var(--ns-z-index) + 1);border-radius:inherit;position:absolute;bottom:0;right:0}body.nsh:before,body.nsh>.ns{position:fixed;inset:0}.ns{width:100%;height:100%;z-index:calc(var(--ns-z-index) + 2);animation:2s backwards nsFade;animation-delay:var(--ns-show-delay);justify-content:center;align-items:center;gap:var(--ns-rel-size);display:flex;position:absolute;bottom:0;right:0}.nst{color:var(--ns-color);font-size:var(--ns-size);font-family:var(--ns-font), sans-serif;font-weight:var(--ns-weight);max-width:calc(80% - var(--ns-rel-size));white-space:nowrap;text-overflow:ellipsis;text-shadow:0 0 .06rem var(--ns-shadow-color);filter:drop-shadow(0 0 .07rem var(--ns-shadow-color));animation:.5s backwards nsAscend;animation-delay:var(--ns-show-delay);overflow:hidden}.nst:empty{display:none}body.nsh>.ns .nst{max-width:min(40rem,80dvw)}.nss{width:var(--ns-rel-size);height:var(--ns-rel-size);animation:.5s backwards nsAscend;animation-delay:var(--ns-show-delay);filter:drop-shadow(0 0 .07rem var(--ns-shadow-color));display:block}.nss>svg{width:inherit;height:inherit;stroke-width:8px;display:block}.nss .path{fill:none;stroke:var(--ns-color);stroke-linecap:round;stroke-dasharray:1 1100;animation:6s ease-in-out infinite nsDash}@media (prefers-reduced-motion:reduce){.ns,.nst,.nss,.nsh:before{animation-duration:0s}.nss .path{stroke-dasharray:90 1100;animation:6s linear infinite nsSpin}}</style>`),z=()=>{let t=i(e(),`#ns`),n=R();t?t.textContent!==n.textContent&&t.replaceWith(n):e().head.append(n)},B=async(e,t)=>{if(e.length===0)return[];let n=[],r=null;try{for(let[i,a]of e)r=M(i,t),n.push(await a())}finally{r!==null&&L(r)}return n};return{show:((e,t)=>f(e)?B([e],t).then(e=>e[0]):Array.isArray(e)?B(e,t):M(e,t)),hide:L,version:u}}})();
-</script>
     <script>
       ;(function () {
         'use strict'
@@ -921,9 +1008,7 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
 
         document
           .getElementById('hero-splash')
-          .addEventListener('click', function () {
-            pageSplash('Hello, artisan.', 1400)
-          })
+          .addEventListener('click', window.playOpening)
         document
           .getElementById('hero-splash-scroll')
           .addEventListener('click', function () {
@@ -1226,13 +1311,21 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
             blur: 5,
             font: '"Inter", sans-serif',
           },
+          liquid: {
+            bg: '#06181d',
+            alpha: 72,
+            color: '#8fe6d6',
+            size: 22,
+            blur: 12,
+            font: '"Inter", sans-serif',
+          },
           ink: {
             bg: '#0b151b',
             alpha: 88,
             color: '#3bc6ef',
             size: 22,
             blur: 8,
-            font: '"Inter", -apple-system, sans-serif',
+            font: '"Inter", sans-serif',
           },
           glass: {
             bg: '#ffffff',

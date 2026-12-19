@@ -1,4 +1,9 @@
-<h1 align="center">Nanosplash</h1>
+<h1 align="center">
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/wordmark-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/wordmark-light.svg" width="100%" alt="Nanosplash: The art of the wait">
+  </picture>
+</h1>
 
 <p align="center"><strong>The tiny loading screen for web artisans</strong></p>
 
@@ -23,6 +28,17 @@
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="./CHANGELOG.md"><strong>Changelog</strong></a>
 </p>
+
+Waiting is part of every app. Nanosplash makes it a calm, crafted moment: a soft overlay, a clear label, and nothing that blinks or jumps.
+
+<p align="center">
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/features-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/features-light.svg" width="100%" alt="No flicker. Just flow. Fast work shows nothing. Slow work never flashes. Every step, named. Hand over your promises. The label follows along. Barely there. 2.6 kB gzipped. Zero dependencies. Any space. Any size. The whole page, or a single card.">
+  </picture>
+</p>
+
+Flicker-free timing is opt-in: set [`showDelay` and `minDuration`](#anti-flicker-timing) once.
 
 ## Why Nanosplash
 
@@ -132,6 +148,33 @@ Nanosplash ships light and dark defaults that follow `prefers-color-scheme`, wit
 | `--ns-blur`         | `blur(5px)`                     | Backdrop blur                         |
 | `--ns-shadow-color` | `rgba(0, 0, 0, 0.25)`           | Text and spinner shadow               |
 | `--ns-z-index`      | `9999999999`                    | Overlay z-index                       |
+
+### The liquid theme
+
+The aqua-to-mint look of the Nanosplash brand. Paste it into your stylesheet; it follows light and dark mode like the defaults do.
+
+```css
+:root {
+  --ns-color: #0b6474;
+  --ns-bg: rgba(240, 251, 249, 0.78);
+  --ns-blur: blur(12px);
+  --ns-shadow-color: rgba(17, 135, 160, 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ns-color: #8fe6d6;
+    --ns-bg: rgba(6, 24, 29, 0.72);
+    --ns-shadow-color: rgba(63, 191, 208, 0.5);
+  }
+}
+
+:root[data-theme='dark'] {
+  --ns-color: #8fe6d6;
+  --ns-bg: rgba(6, 24, 29, 0.72);
+  --ns-shadow-color: rgba(63, 191, 208, 0.5);
+}
+```
 
 ## Accessibility
 

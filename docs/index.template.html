@@ -3,25 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Nanosplash Workbench</title>
+    <title>Nanosplash · The art of the wait</title>
+    <meta
+      name="description"
+      content="The tiny loading screen for web artisans."
+    />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
     />
     <style>
       :root {
         --bg: #ffffff;
-        --surface: #ffffff;
-        --stage: #fafafa;
-        --text: #09090b;
-        --muted: #71717a;
-        --accent: #18181b;
-        --accent-deep: #18181b;
-        --accent-soft: #f4f4f5;
-        --line: #e4e4e7;
-        --primary: #18181b;
-        --primary-fg: #fafafa;
-        --ring: #a1a1aa;
+        --surface: #f5f5f5;
+        --stage: #ffffff;
+        --text: #1d1d1d;
+        --muted: #626266;
+        --accent: #1187a0;
+        --accent-deep: #0b6474;
+        --accent-soft: #e0f3f1;
+        --line: #dfe5e5;
+        --primary: #0b6474;
+        --primary-fg: #ffffff;
+        --ring: #1187a0;
         --code-bg: #09090b;
         --code-border: #09090b;
         --code-text: #d4d4d8;
@@ -31,30 +35,32 @@
         --code-cm: #52525b;
         --good: #09090b;
         --bad: #dc2626;
-        --shadow: 0 1px 2px #09090b0a;
+        --shadow: none;
+        --glow: #8fe0dc80;
+        --word: linear-gradient(90deg, #075a70, #1187a0, #2aa9a6);
         /*
          * Theme the splash via its public API. Light/dark backdrop colors
-         * now ship with Nanosplash itself (data-theme aware), so the demo
-         * only overrides the font.
+         * ship with Nanosplash itself (data-theme aware), so the demos only
+         * override the font. The opening splash adds the liquid theme.
          */
         --ns-font: 'Inter', sans-serif;
       }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme='light']) {
-          --bg: #09090b;
-          --surface: #0f0f11;
-          --stage: #18181b;
-          --text: #fafafa;
-          --muted: #a1a1aa;
-          --accent: #e4e4e7;
-          --accent-deep: #e4e4e7;
-          --accent-soft: #27272a;
-          --line: #27272a;
-          --primary: #fafafa;
-          --primary-fg: #18181b;
-          --ring: #52525b;
-          --code-bg: #0f0f11;
-          --code-border: #27272a;
+          --bg: #000000;
+          --surface: #0e1113;
+          --stage: #151b1f;
+          --text: #f5f5f5;
+          --muted: #a1a1a6;
+          --accent: #3fbfd0;
+          --accent-deep: #7fe3cf;
+          --accent-soft: #10302f;
+          --line: #232b2f;
+          --primary: #8fe6d6;
+          --primary-fg: #04211f;
+          --ring: #3fbfd0;
+          --code-bg: #080b0c;
+          --code-border: #232b2f;
           --code-text: #d4d4d8;
           --code-str: #fafafa;
           --code-kw: #fafafa;
@@ -62,24 +68,26 @@
           --code-cm: #63636b;
           --good: #fafafa;
           --bad: #f87171;
+          --glow: #1b8fa880;
+          --word: linear-gradient(90deg, #e9fffa, #9fe9e0, #6fd3dc);
           --shadow: none;
         }
       }
       :root[data-theme='dark'] {
-        --bg: #09090b;
-        --surface: #0f0f11;
-        --stage: #18181b;
-        --text: #fafafa;
-        --muted: #a1a1aa;
-        --accent: #e4e4e7;
-        --accent-deep: #e4e4e7;
-        --accent-soft: #27272a;
-        --line: #27272a;
-        --primary: #fafafa;
-        --primary-fg: #18181b;
-        --ring: #52525b;
-        --code-bg: #0f0f11;
-        --code-border: #27272a;
+        --bg: #000000;
+        --surface: #0e1113;
+        --stage: #151b1f;
+        --text: #f5f5f5;
+        --muted: #a1a1a6;
+        --accent: #3fbfd0;
+        --accent-deep: #7fe3cf;
+        --accent-soft: #10302f;
+        --line: #232b2f;
+        --primary: #8fe6d6;
+        --primary-fg: #04211f;
+        --ring: #3fbfd0;
+        --code-bg: #080b0c;
+        --code-border: #232b2f;
         --code-text: #d4d4d8;
         --code-str: #fafafa;
         --code-kw: #fafafa;
@@ -87,6 +95,8 @@
         --code-cm: #63636b;
         --good: #fafafa;
         --bad: #f87171;
+        --glow: #1b8fa880;
+        --word: linear-gradient(90deg, #e9fffa, #9fe9e0, #6fd3dc);
         --shadow: none;
       }
 
@@ -108,37 +118,81 @@
         padding: 0 24px 96px;
       }
 
+      /* ---------- Opening splash ---------- */
+      /* Liquid theme, with an opaque backdrop because nothing is behind it */
+      body.liquid {
+        --ns-color: #0b6474;
+        --ns-size: 28px;
+        --ns-weight: 300;
+        --ns-bg: var(--bg);
+        --ns-shadow-color: #1187a040;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) body.liquid {
+          --ns-color: #8fe6d6;
+          --ns-shadow-color: #3fbfd080;
+        }
+      }
+      :root[data-theme='dark'] body.liquid {
+        --ns-color: #8fe6d6;
+        --ns-shadow-color: #3fbfd080;
+      }
+      .wrap {
+        transition: opacity 0.6s ease-out;
+      }
+      body.opening .wrap {
+        opacity: 0;
+        transition: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .wrap {
+          transition: none;
+        }
+      }
+
       /* ---------- Hero ---------- */
       .hero {
         position: relative;
-        padding: 64px 0 64px;
+        padding: 72px 0 88px;
+        text-align: center;
+      }
+      .hero::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0 0 auto;
+        height: 420px;
+        background: radial-gradient(closest-side, var(--glow), transparent);
       }
       .topbar {
         display: flex;
         justify-content: flex-end;
         padding-top: 20px;
       }
-      .hero-kicker {
-        font-family: 'JetBrains Mono', ui-monospace, monospace;
-        font-size: 12.5px;
-        letter-spacing: 0.06em;
-        color: var(--muted);
-      }
       h1 {
-        font-family: 'Inter', -apple-system, sans-serif;
         font-weight: 700;
-        font-size: clamp(38px, 6.5vw, 64px);
-        line-height: 1.08;
-        letter-spacing: -0.035em;
-        margin: 10px 0 18px;
-        text-wrap: balance;
-        position: relative;
+        font-size: clamp(52px, 13vw, 136px);
+        line-height: 1.12;
+        letter-spacing: -0.045em;
+        margin: 0;
+        padding-right: 0.045em;
+        background: var(--word);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+      .tagline {
+        font-weight: 300;
+        font-size: clamp(24px, 4.4vw, 42px);
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        margin: 0 0 28px;
       }
       .hero-sub {
         max-width: 34em;
         color: var(--muted);
         font-size: 18px;
-        margin: 0 0 32px;
+        margin: 0 auto 32px;
       }
       .hero-sub strong {
         color: var(--text);
@@ -147,11 +201,13 @@
       .hero-actions {
         display: flex;
         align-items: center;
+        justify-content: center;
         gap: 16px;
         flex-wrap: wrap;
       }
       .stat-row {
         display: flex;
+        justify-content: center;
         gap: 24px;
         margin-top: 40px;
         flex-wrap: wrap;
@@ -172,8 +228,8 @@
         color: var(--text);
         background: var(--surface);
         border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 9px 14px;
+        border-radius: 999px;
+        padding: 9px 16px;
         cursor: pointer;
         box-shadow: 0 1px 2px #09090b08;
         transition: background 0.15s;
@@ -227,11 +283,10 @@
       /* ---------- Panels ---------- */
       section.panel {
         background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: 28px;
         box-shadow: var(--shadow);
-        padding: 28px;
-        margin-top: 20px;
+        padding: clamp(24px, 5vw, 48px);
+        margin-top: 24px;
       }
       .eyebrow {
         display: inline-block;
@@ -248,9 +303,10 @@
       h2 {
         font-family: 'Inter', -apple-system, sans-serif;
         font-weight: 700;
-        font-size: 24px;
-        letter-spacing: -0.025em;
-        margin: 0 0 6px;
+        font-size: clamp(30px, 5vw, 44px);
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        margin: 0 0 12px;
         text-wrap: balance;
       }
       .panel > p {
@@ -534,6 +590,42 @@
     </style>
   </head>
   <body>
+    <script src="ns.iife.js"></script>
+    <script>
+      /*
+       * The opening: a real splash, before the first paint of the page.
+       * Runs first in <body>, so the page never shows before it.
+       */
+      window.playOpening = (function () {
+        var ns = window.useNs()
+        var playing = false
+        try {
+          var t = localStorage.getItem('nanosplash-demo-theme')
+          if (t === 'dark' || t === 'light')
+            document.documentElement.setAttribute('data-theme', t)
+        } catch (e) {}
+        return function () {
+          if (playing) return
+          playing = true
+          var body = document.body
+          body.classList.add('liquid', 'opening')
+          var id = ns.show('The art')
+          setTimeout(function () {
+            ns.show('of the wait')
+          }, 600)
+          setTimeout(function () {
+            ns.hide(id)
+            body.classList.remove('opening')
+            // Keep the theme until the splash has faded out (300 ms)
+            setTimeout(function () {
+              body.classList.remove('liquid')
+              playing = false
+            }, 400)
+          }, 1500)
+        }
+      })()
+      window.playOpening()
+    </script>
     <div class="wrap">
       <div class="topbar">
         <button class="icon-btn" id="theme-btn" aria-label="Toggle color theme">
@@ -566,23 +658,21 @@
         </button>
       </div>
       <header class="hero">
-        <div class="hero-kicker">
-          nanosplash@__VERSION__ · live on this page
-        </div>
-        <h1>The tiny loading screen for web artisans.</h1>
+        <h1>Nanosplash</h1>
+        <p class="tagline">The art of the wait</p>
         <p class="hero-sub">
-          Every demo below runs the <strong>real library</strong> — the same ~2
-          kB gzipped bundle that ships from npm. Two functions, zero
-          dependencies, full control.
+          The tiny loading screen for web artisans. Every demo below runs the
+          <strong>real library</strong>, the same code that ships from npm.
         </p>
         <div class="hero-actions">
-          <button class="primary" id="hero-splash">Make a splash</button>
+          <button class="primary" id="hero-splash">Play it again</button>
           <button class="ghost" id="hero-splash-scroll">
             Scroll down &amp; splash
           </button>
         </div>
         <div class="stat-row">
-          <span><b>2.1 kB</b> gzipped</span>
+          <span><b>v__VERSION__</b></span>
+          <span><b>2.6 kB</b> gzipped</span>
           <span><b>2</b> functions</span>
           <span><b>0</b> dependencies</span>
           <span><b>100%</b> test coverage</span>
@@ -591,7 +681,7 @@
 
       <section class="panel">
         <span class="eyebrow">show(label?) · hide(id?)</span>
-        <h2>Show it, hide it</h2>
+        <h2>Show. Hide. Done.</h2>
         <p>
           A splash over the whole page covers the viewport — nothing beneath it
           moves, and neither does your scroll position.
@@ -612,7 +702,7 @@ ns.<span class="f">hide</span>(id)  <span class="c">// or ns.hide() for oldest, 
 
       <section class="panel">
         <span class="eyebrow">show(label, inside)</span>
-        <h2>Scoped to any container</h2>
+        <h2>Any space. Any size.</h2>
         <p>
           Pass an element, a CSS selector, or a ref as the second argument. A
           container that already holds a splash <strong>recycles</strong> it —
@@ -666,7 +756,7 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
 
       <section class="panel">
         <span class="eyebrow">show([label, job])</span>
-        <h2>Labeled jobs</h2>
+        <h2>Every step, named.</h2>
         <p>
           Hand <code>show()</code> a <code>[label, job]</code> pair and it runs
           the work under the splash, auto-hiding when it settles. An array of
@@ -694,7 +784,7 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
 
       <section class="panel">
         <span class="eyebrow">useNs({ showDelay, minDuration })</span>
-        <h2>Anti-flicker timing</h2>
+        <h2>No flicker. Just flow.</h2>
         <p>
           Two sins of loading screens: the flash of spinner on a fast operation,
           and the sub-100&nbsp;ms blink. <code>showDelay</code> keeps the splash
@@ -732,7 +822,7 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
 
       <section class="panel">
         <span class="eyebrow">--ns-* custom properties</span>
-        <h2>Theming</h2>
+        <h2>Make it yours.</h2>
         <p>
           Every visual knob is a public CSS custom property with defaults
           declared on <code>:where(:root)</code> — zero specificity, so your
@@ -741,6 +831,7 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
         </p>
         <div class="preset-row">
           <button data-preset="default">Default</button>
+          <button data-preset="liquid">Liquid</button>
           <button data-preset="ink">Ink</button>
           <button data-preset="glass">Glass</button>
           <button data-preset="terminal">Terminal</button>
@@ -767,12 +858,9 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
           <label
             >--ns-font
             <select id="t-font">
-              <option value='"Inter", sans-serif'>Public Sans</option>
-              <option value='"Inter", -apple-system, sans-serif'>
-                Bricolage Grotesque
-              </option>
+              <option value='"Inter", sans-serif'>Inter</option>
               <option value='"JetBrains Mono", ui-monospace, monospace'>
-                Spline Sans Mono
+                JetBrains Mono
               </option>
             </select>
           </label>
@@ -795,7 +883,7 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
 
       <section class="panel">
         <span class="eyebrow">role="status" · aria-live · aria-busy</span>
-        <h2>Accessible by default</h2>
+        <h2>Calm for everyone.</h2>
         <p>
           The splash is a proper live region — no configuration required. Press
           the button and the chips below light up as each attribute is verified
@@ -830,7 +918,6 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
       </footer>
     </div>
 
-    <script src="ns.iife.js"></script>
     <script>
       ;(function () {
         'use strict'
@@ -918,9 +1005,7 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
 
         document
           .getElementById('hero-splash')
-          .addEventListener('click', function () {
-            pageSplash('Hello, artisan.', 1400)
-          })
+          .addEventListener('click', window.playOpening)
         document
           .getElementById('hero-splash-scroll')
           .addEventListener('click', function () {
@@ -1223,13 +1308,21 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
             blur: 5,
             font: '"Inter", sans-serif',
           },
+          liquid: {
+            bg: '#06181d',
+            alpha: 72,
+            color: '#8fe6d6',
+            size: 22,
+            blur: 12,
+            font: '"Inter", sans-serif',
+          },
           ink: {
             bg: '#0b151b',
             alpha: 88,
             color: '#3bc6ef',
             size: 22,
             blur: 8,
-            font: '"Inter", -apple-system, sans-serif',
+            font: '"Inter", sans-serif',
           },
           glass: {
             bg: '#ffffff',
