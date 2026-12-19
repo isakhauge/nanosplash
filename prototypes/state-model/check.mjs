@@ -6,7 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 const out = process.env.OUT ?? path.join(import.meta.dirname, 'out')
-const files = fs.readdirSync(out).filter((f) => /\.(cjs|iife)\.js$/.test(f)).map((f) => [f, fs.readFileSync(path.join(out, f), 'utf8')])
+const files = fs.readdirSync(out).filter((f) => /\.(es|cjs|iife)\.js$/.test(f)).map((f) => [f, fs.readFileSync(path.join(out, f), 'utf8')])
 if (process.argv[2]) files.unshift(['4.2.2 (control).cjs.js', fs.readFileSync(process.argv[2], 'utf8')])
 
 function client() {
@@ -14,7 +14,8 @@ function client() {
   const eq = (a, b, m = '') => { if (!Object.is(a, b)) throw Error(`${m} got ${a}, wanted ${b}`) }
   const ok = (v, m) => { if (!v) throw Error(m) }
   const until = async (f, m) => { for (let i = 0; i < 100; i++) { if (f()) return; await sleep(20) } throw Error('timeout: ' + m) }
-  const text = (e) => e?.querySelector('.nst').textContent
+  const slot = (e) => e?.querySelector('.nst') ?? e?.lastElementChild
+  const text = (e) => slot(e)?.textContent
   const T = {
     'ids, labels, null for a bad container': ({ api, q, d }) => {
       const a = api.show('A', '#a'), b = api.show('B', d.querySelector('#b'))
@@ -28,7 +29,7 @@ function client() {
       for (const l of ['A', 'B', 'C', 'D']) api.show(l); await until(() => text(q('.ns')) === 'D', 'label'); await sleep(700); eq(text(q('.ns')), 'D')
     },
     'a changed label is animated': async ({ api, q, d }) => {
-      api.show('A'); await sleep(350); api.show('B'); ok(q('.nst').getAnimations().some((a) => a.playState === 'running'), 'no animation')
+      api.show('A'); await sleep(350); api.show('B'); ok(slot(q('.ns')).getAnimations().some((a) => a.playState === 'running'), 'no animation')
     },
     'hide is animated, then cleans the host': async ({ api, q }) => {
       const h = q('#a'), before = h.getAttribute('style').replace(/\s/g, ''), id = api.show('A', '#a'); eq(h.getAttribute('aria-busy'), 'true'); await sleep(50); api.hide(id); ok(q('#a>.ns'), 'removed at once'); await sleep(120); { const o = +getOpacity(q('#a>.ns')); ok(o > 0 && o < 1, 'no fade, opacity ' + o) }
@@ -88,7 +89,7 @@ function client() {
       d.body.style.height = '3000px'; w.scrollTo(0, 200); api.show('A', '#a'); api.show('B'); await sleep(300); const r = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round).join() }
       eq(r(q('#a>.ns')), r(q('#a'))); eq(r(q('body>.ns')), [0, 0, d.documentElement.clientWidth, w.innerHeight].join()); eq(w.scrollY, 200)
     },
-    'page rule wins over a default': async ({ api, q, w, d }) => { const s = d.createElement('style'); s.textContent = ':root{--ns-color:rgb(1, 2, 3)}'; d.head.prepend(s); api.show('A'); eq(w.getComputedStyle(q('.nst')).color, 'rgb(1, 2, 3)') },
+    'page rule wins over a default': async ({ api, q, w, d }) => { const s = d.createElement('style'); s.textContent = ':root{--ns-color:rgb(1, 2, 3)}'; d.head.prepend(s); api.show('A'); eq(w.getComputedStyle(slot(q('.ns'))).color, 'rgb(1, 2, 3)') },
     'host with its own position keeps it': ({ api, q, w }) => { q('#b').style.cssText = ''; q('#b').className = 'card'; api.show('A', '#b'); eq(w.getComputedStyle(q('#b')).position, 'absolute') },
   }
   const getOpacity = (e) => e.ownerDocument.defaultView.getComputedStyle(e).opacity
@@ -101,7 +102,7 @@ function client() {
         const loaded = new Promise((r) => (f.onload = r)); document.body.append(f); await loaded
         const w = f.contentWindow, d = w.document, errors = []; w.onerror = (m) => { errors.push(m) }; w.onunhandledrejection = (e) => { errors.push(String(e.reason)) }
         let use
-        if (name.includes('.iife')) { w.eval(code); w.dispatchEvent(new w.Event('load')) } else { w.exports = {}; w.eval(code); use = w.exports.useNs }
+        if (name.includes('.iife')) { w.eval(code); w.dispatchEvent(new w.Event('load')) } else { w.exports = {}; w.eval(name.includes('.es.') ? code.replace(/export\s*\{\s*([\w$]+) as useNs\s*\};?\s*$/, 'exports.useNs=$1') : code); use = w.exports.useNs }
         let r = 'ok'
         try { await run({ api: use ? use() : w.ns, use, w, d, q: (s) => d.querySelector(s), all: (s) => d.querySelectorAll(s) }); if (errors.length) r = errors[0] } catch (e) { r = e.message }
         f.remove(); return [t, r]

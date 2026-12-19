@@ -7,11 +7,13 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 const out = path.join(import.meta.dirname, 'out')
 const read = (n) => fs.readFileSync(path.join(out, n + '.iife.js'), 'utf8')
-const names = ['stand-in-from-72', 'final-same-look', 'final-one-cap']
-const codes = names.map(read)
+// FILES: comma-separated bundles, the first is the reference
+const list = process.env.FILES?.split(',')
+const names = list?.map((f) => path.basename(f)) ?? ['stand-in-from-72', 'final-same-look', 'final-one-cap']
+const codes = list?.map((f) => fs.readFileSync(f, 'utf8')) ?? names.map(read)
 async function client() {
   const codes = await (await fetch('/codes')).json(), res = []
-  const PROPS = ['color', 'background-color', 'backdrop-filter', 'text-shadow', 'box-shadow', 'font-size', 'font-family', 'font-weight', 'z-index', 'border-radius', 'animation-duration', 'animation-name', 'display', 'position', 'overflow', 'text-overflow', 'white-space']
+  const PROPS = ['color', 'background-color', 'backdrop-filter', 'text-shadow', 'box-shadow', 'font-size', 'font-family', 'font-weight', 'z-index', 'border-radius', 'animation-duration', 'animation-name', 'display', 'position', 'overflow', 'text-overflow', 'white-space', 'filter', 'stroke-dasharray', 'stroke-linecap', 'stroke', 'fill', 'gap', 'max-width', 'color-scheme']
   const page = { none: '', root: ':root{--ns-color:rgb(1,2,3);--ns-size:31px;--ns-bg:rgb(4,5,6);--ns-blur:blur(2px);--ns-shadow-color:red;--ns-z-index:7;--ns-weight:700;--ns-font:Courier}', container: '#a{--ns-color:rgb(9,8,7);--ns-size:12px;--ns-bg:tan}' }
   for (const code of codes) {
     const v = {}
