@@ -2,6 +2,33 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [5.0.0] — 2026-12-19
+
+Half the size: the CDN file is 1.3 kB gzipped instead of 2.7 kB, and the npm bundles shrink as much. The API, the `--ns-*` properties, the timing options and the accessibility attributes are unchanged. ([#80](https://github.com/isakhauge/nanosplash/issues/80))
+
+### Breaking
+
+- **Minimum browsers are now Chrome and Edge 125, Firefox 127 and Safari 17.5.**
+- **The host class `nsh` and the `--ns-show-delay` property are gone.** A container with a splash only gets `aria-busy="true"`; style it with `[aria-busy='true']`.
+- **The inner elements changed.** The classes `nss` and `nst` no longer exist, and the `<style>` element is inside the splash instead of in `<head>`.
+- **The `--ns-*` defaults can no longer be read from `:root`.** Setting them works as before.
+- **Two copies of Nanosplash on one page no longer cooperate.**
+
+### Changed
+
+- **Label changes:** the new label is written at once, and spinner and label rise into place together. The old pair no longer moves out first.
+- **Hide:** the whole splash fades out as one layer.
+- **Spinner:** a growing arc on a fixed circle, with a simpler rhythm. It still never rotates. Under `prefers-reduced-motion` it runs six times slower instead of showing a fixed arc.
+- **Labels** stop at 40rem, or 80% of the width minus the spinner, in every container, and have one shadow instead of two.
+- The CDN script no longer contains the code for `showDelay` and `minDuration`, which it never offered a way to set.
+- The build fails when a bundle passes its size limit.
+
+### Fixed
+
+- `show()` and `hide('*')` no longer throw when the page has its own `.ns` element. Nanosplash now leaves such elements alone.
+- A container that has its own `position` keeps it while a splash is shown.
+- The documentation promised a global `useNs` from the CDN script. The script exposes `window.ns`.
+
 ## [4.2.2] — 2026-12-19
 
 ### Fixed

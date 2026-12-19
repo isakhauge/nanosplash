@@ -11,8 +11,8 @@ declare global {
  *
  * **The tiny loading screen for web artisans**
  *
- * Create the Nanosplash API. `useNs` is the sole entry point; styles inject
- * lazily on the first `show()`.
+ * Create the Nanosplash API. `useNs` is the sole entry point; each
+ * splash brings its own styles.
  * We recommend adding Nanosplash to the Window.
  * @param options Anti-flicker timing applied to every splash shown through
  * this instance.
