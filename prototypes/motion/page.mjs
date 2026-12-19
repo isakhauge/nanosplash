@@ -22,5 +22,5 @@ const each=(g)=>{for(const f of document.querySelectorAll('iframe'))f.contentWin
 const act={show:()=>{n=0;each(x=>x.show(L[0],'#a'))},label:()=>{n++;each(x=>x.show(L[n%3],'#a'))},hide:()=>each(x=>x.hide())}
 for(const b of form.querySelectorAll('button'))b.onclick=()=>{form.loop.checked=false;act[b.dataset.a]()}
 const steps=['show','label','label','hide'];let i=0;setInterval(()=>{if(!form.loop.checked)return;const a=steps[i++%4];act[a]();say.textContent={show:'Showing',label:'Changing label',hide:'Hiding'}[a]},2000)
-const rate=()=>{for(const f of document.querySelectorAll('iframe'))for(const a of f.contentDocument.getAnimations())if(a.constructor.name==='Animation'||a.animationName!=='nsd'&&a.animationName!=='nsDash')a.playbackRate=form.slow.checked?.25:1;requestAnimationFrame(rate)};rate()
+const rate=()=>{for(const f of document.querySelectorAll('iframe'))for(const a of f.contentDocument.getAnimations()){const r=form.slow.checked?.25:1;if(a.animationName!=='nsd'&&a.animationName!=='nsDash'&&a.playbackRate!==r)a.playbackRate=r}requestAnimationFrame(rate)};rate()
 form.dark.onchange=draw;draw()</script>`)
