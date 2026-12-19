@@ -67,6 +67,16 @@ function scripted(title, args, frames, f, exitDirect) {
     text: textWaapi.replace('FADE_LABEL', `play(slot, ${f.label})`),
     leave: exitDirect ? waapiLeave(f.exit) : waapiLeave(f.exit).replace(/s\.animate\((.*), 300\)/, (_, x) => `play(s, ${x})`) }
 }
+function pairText(label) {
+  return `const slot = s.lastChild
+    if (slot.textContent !== (text ||= '')) {
+      slot.textContent = text
+      ;[...s.children].map((el) => play(el, ${label}))
+    }`
+}
+function pair(title, frames, enter, label) {
+  return { ...scripted('Pair: ' + title, '(el, frames, delay)', frames, { enter, label, exit: '{ opacity: 0 }' }, true), text: pairText(label) }
+}
 export const motions = {
   standIn: { title: 'Fades, mixed', leave: waapiLeave('{ opacity: 0 }'), rescue: waapiRescue, enter: cssDelay, text: textWaapi.replace('FADE_LABEL', labelFade),
     css: { keys: FADE, ns: inCss, nst: '', still: '.ns{animation-duration:0s}' } },
@@ -87,6 +97,13 @@ export const motions = {
       for (const el of [slot, slot.previousSibling]) play(el, { opacity: [0, 1], translate: ['0 .6em', 0] })
     }` },
   allRise: scripted('Everything rises', `(el, y, delay)`, `{ opacity: [0, 1], translate: [y, 0] }`, { enter: `0`, label: `'0 .6em'`, exit: `{ opacity: 0, translate: '0 -.6em' }` }, true),
+  // The same motion as pairRise, written shorter
+  pairA: pair('children', 'frames', '{ opacity: [0, 1] }', `{ opacity: [0, 1], translate: ['0 .6em', 0] }`),
+  pairB: pair('children, first keyframe only', 'frames', '[{ opacity: 0 }, {}]', `[{ opacity: 0, translate: '0 .6em' }, {}]`),
+  pairC: pair('children, distance as argument', '[{ opacity: 0, translate: frames }, {}]', `0`, `'0 .6em'`),
+  pairD: pair('children, distance, shared string', '[{ opacity: 0, translate: frames }, {}]', `'0 0'`, `'0 .6em'`),
+  pairE: pair('distance in px, default', '[{ opacity: 0, translate: "0 " + frames + "px" }, {}]', `0`, `13`),
+  pairF: { ...pair('distance, plain loop', '[{ opacity: 0, translate: frames }, {}]', `0`, `'0 .6em'`), text: pairText(`'0 .6em'`).replace('[...s.children].map((el) => play(el', 'for (const el of s.children) (play(el') },
 }
 export const source = (m) => `
 import css from 'virtual:css'
