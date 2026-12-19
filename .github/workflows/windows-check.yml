@@ -1,0 +1,25 @@
+# THROWAWAY, for https://github.com/isakhauge/nanosplash/issues/80. Never merge it.
+name: Windows spinner check
+on:
+  push:
+    branches: [prototype/windows-check]
+permissions:
+  contents: read
+jobs:
+  wobble:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+      - name: Install tools outside the repository
+        run: |
+          mkdir ../tools && cd ../tools && npm init -y >/dev/null
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i playwright pngjs nanosplash@4.1.5
+      - name: Measure in Chrome and Edge
+        run: node prototypes/windows/wobble.mjs ../tools chrome,msedge ../tools/node_modules/nanosplash/dist/iife/ns.iife.js prototypes/windows/new.iife.js
