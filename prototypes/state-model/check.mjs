@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
+import { createRequire } from 'node:module'
 const out = process.env.OUT ?? path.join(import.meta.dirname, 'out')
 const files = fs.readdirSync(out).filter((f) => /\.(es|cjs|iife)\.js$/.test(f)).map((f) => [f, fs.readFileSync(path.join(out, f), 'utf8')])
 if (process.argv[2]) files.unshift(['4.2.2 (control).cjs.js', fs.readFileSync(process.argv[2], 'utf8')])
@@ -58,7 +59,7 @@ function client() {
       const h = d.createElement('div'); const id = api.show('A', h); api.show('B', '#b'); api.hide(); await sleep(400); d.body.append(h); eq(api.show('A2', h), id); api.hide(id); await until(() => !h.querySelector('.ns'), 'late host')
     },
     'foreign .ns is untouched': async ({ api, d, q }) => {
-      const e = d.createElement('div'); e.className = 'ns'; e.textContent = 'mine'; d.body.prepend(e); const id = api.show('A'); ok(e.textContent === 'mine', 'changed'); api.hide('*'); api.hide(); await sleep(450); ok(e.isConnected, 'removed'); eq(d.querySelectorAll('.ns').length, 1)
+      const e = d.createElement('div'); e.className = 'ns'; e.textContent = 'mine'; d.body.prepend(e); const id = api.show('A'); ok(e.textContent === 'mine', 'changed'); api.hide('*'); api.hide(); await until(() => d.querySelectorAll('.ns').length === 1, 'own splash gone'); ok(e.isConnected, 'removed')
     },
     'first child, page order kept': ({ api, q }) => { api.show('A', '#a'); eq(q('#a').firstElementChild, q('#a>.ns')); eq(q('#a').lastElementChild.tagName, 'I') },
     'jobs: order, labels, results, sync start': async ({ api, q, all }) => {
@@ -111,6 +112,8 @@ function client() {
     await fetch('/done', { method: 'POST', body: JSON.stringify(results) })
   }
 }
+// BROWSER=firefox|webkit uses Playwright from the folder $PW; BROWSER=url only prints the address
+const { BROWSER, PW } = process.env
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-proto-'))
 let chrome
 const server = http.createServer((q, s) => {
@@ -119,9 +122,18 @@ const server = http.createServer((q, s) => {
   let b = ''; q.on('data', (c) => (b += c)); q.on('end', () => {
     s.end(); const r = JSON.parse(b); let bad = 0
     for (const [n, t] of Object.entries(r)) { const f = Object.entries(t).filter(([, v]) => v !== 'ok'); bad += f.length; console.log(`${n}: ${Object.keys(t).length - f.length}/${Object.keys(t).length}`); for (const [k, v] of f) console.log(`    ${k}: ${v}`) }
+    if (BROWSER) { const end = () => { fs.rmSync(profile, { recursive: true }); process.exit() }; return chrome ? chrome.close().then(end) : end() }
     chrome.on('exit', () => { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 }); process.exit() }); chrome.kill()
   })
-}).listen(0, '127.0.0.1', () => {
+}).listen(0, '127.0.0.1', async () => {
+  const url = `http://127.0.0.1:${server.address().port}/`
+  if (BROWSER) {
+    setTimeout(() => { console.log('TIMED OUT'); chrome?.close(); process.exit(1) }, 240000)
+    if (BROWSER === 'url') return console.log(url)
+    chrome = await createRequire(path.resolve(PW) + '/x.js')('playwright')[BROWSER].launch({ executablePath: process.env.EXE })
+    console.log(BROWSER, chrome.version())
+    return (await chrome.newPage({ viewport: { width: 1600, height: 2000 } })).goto(url)
+  }
   chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--no-first-run', '--window-size=1600,2000', `--user-data-dir=${profile}`, `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' })
   setTimeout(() => { console.log('TIMED OUT'); chrome.kill(); process.exit(1) }, 240000)
 })

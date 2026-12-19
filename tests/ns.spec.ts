@@ -8,8 +8,9 @@ import {
   vi,
 } from 'vite-plus/test'
 import { useNs } from '@/composables/ns'
-import type { INSElement } from '@/types/interfaces/INSElement'
-import { ClassNames, Selectors } from '@/constants/ns'
+
+// The label is the only div in a splash, and the spinner the only svg
+const Selectors = { ns: '.ns', nsText: '.ns div', nsSpinner: '.ns svg' }
 
 const get = (selector: string) => document.querySelector(selector)
 const getAll = (selector: string) => document.querySelectorAll(selector)
@@ -27,7 +28,7 @@ describe('useNs', () => {
   beforeEach(() => {
     // Reset DOM
     document.body.innerHTML = ''
-    document.querySelector('style#ns')?.remove()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
     ns = useNs()
   })
 
@@ -57,7 +58,7 @@ describe('useNs', () => {
       ns.show('Step 1', container)
       ns.show('Step 2', container)
       const nsElement = container.querySelector(Selectors.ns)
-      const [firstChild, secondChild] = Array.from(nsElement?.children ?? [])
+      const [, firstChild, secondChild] = Array.from(nsElement?.children ?? [])
 
       expect(firstChild?.matches(Selectors.nsSpinner)).toBe(true)
       expect(secondChild?.matches(Selectors.nsText)).toBe(true)
@@ -65,168 +66,113 @@ describe('useNs', () => {
     })
 
     describe('label change on a live splash', () => {
-      type Animatable = { animate?: unknown }
       type Call = {
         el: Element
-        frames: Keyframe[]
-        opts: KeyframeAnimationOptions
+        frames: Keyframe[] | PropertyIndexedKeyframes
+        opts: KeyframeAnimationOptions | number
+        cancel: () => void
+        onfinish?: () => void
       }
-      const proto = Element.prototype as unknown as Animatable
-      const hadAnimate = 'animate' in proto
-      const originalAnimate = proto.animate
+      const proto = Element.prototype as { animate?: unknown }
       let calls: Call[]
-      let finishers: (() => void)[]
-      let cancelled: Call[]
-      let animateSpy: ReturnType<typeof vi.fn>
 
-      /** Let pending promise chains run. */
-      const flush = () => new Promise((resolve) => setTimeout(resolve))
-      /** Finish every animation started so far. */
-      const finishAll = async () => {
-        finishers.splice(0).forEach((f) => f())
-        await flush()
-      }
+      /** The running hide animations, which have a single target frame. */
+      const exits = () => calls.filter((c) => !Array.isArray(c.frames))
 
       beforeEach(() => {
         calls = []
-        finishers = []
-        cancelled = []
-        animateSpy = vi.fn(function (
+        proto.animate = function (
           this: Element,
-          frames: Keyframe[],
-          opts: KeyframeAnimationOptions,
+          frames: Call['frames'],
+          opts: Call['opts'],
         ) {
-          const call = { el: this, frames, opts }
+          const call: Call = { el: this, frames, opts, cancel: vi.fn() }
           calls.push(call)
-          let finish!: () => void
-          let fail!: (e: Error) => void
-          const finished = new Promise<void>(
-            (r, j) => ((finish = r), (fail = j)),
-          )
-          finishers.push(finish)
-          // Like the real API: cancel() rejects `finished`
-          return {
-            finished,
-            cancel: () => {
-              cancelled.push(call)
-              fail(new Error('AbortError'))
-            },
-          }
-        })
-        proto.animate = animateSpy
+          return call
+        }
       })
 
       afterEach(() => {
-        if (hadAnimate) proto.animate = originalAnimate
-        else delete proto.animate
-        vi.unstubAllGlobals()
+        delete proto.animate
       })
 
       it('does nothing when the label is unchanged', () => {
         ns.show('A')
+        calls = []
         ns.show('A')
-        expect(animateSpy).not.toHaveBeenCalled()
+        expect(calls).toEqual([])
       })
 
-      it('pans the pair up and out, then rises the new pair in', async () => {
+      it('writes the label at once and rises the pair in', () => {
         ns.show('A')
         const spinner = get(Selectors.nsSpinner)
         const text = get(Selectors.nsText)
+        calls = []
         ns.show('B')
 
-        // Exit: both spinner and text pan up and fade, label still old
-        expect(calls.map((c) => c.el)).toEqual([spinner, text])
-        expect(calls[0]?.frames).toEqual([
-          { opacity: 0, transform: 'translateY(-13px)' },
-        ])
-        expect(text?.textContent).toBe('A')
-
-        await finishAll()
-
-        // Enter: label swapped, pair rises from below
         expect(text?.textContent).toBe('B')
-        expect(calls.slice(2).map((c) => c.el)).toEqual([spinner, text])
-        expect(calls[2]?.frames[0]).toEqual({
-          opacity: 0,
-          transform: 'translateY(13px)',
-        })
+        const els = calls.map((c) => c.el)
+        expect(els).toContain(spinner)
+        expect(els).toContain(text)
+        expect(calls[0]?.frames).toEqual([
+          { opacity: 0, translate: '0 .6em' },
+          {},
+        ])
         // Same elements kept, so the spinner's arc never restarts
         expect(get(Selectors.nsSpinner)).toBe(spinner)
         expect(get(Selectors.nsText)).toBe(text)
       })
 
-      it('coalesces label changes made mid-shuffle to the latest', async () => {
+      it('ends on the latest of several rapid label changes', () => {
         ns.show('A')
         ns.show('B')
         ns.show('C')
-        expect(calls.length).toBe(2) // one exit only
-
-        await finishAll()
-        expect(get(Selectors.nsText)?.textContent).toBe('C')
-        await finishAll()
-        expect(calls.length).toBe(4) // exit + enter, no extra round
-      })
-
-      it('runs another round when the label changes during the enter', async () => {
-        ns.show('A')
-        ns.show('B')
-        await finishAll() // exit done, enter running
-        ns.show('C')
-        await finishAll() // enter done, loop sees C pending
-        expect(calls.length).toBe(6)
-        await finishAll()
         expect(get(Selectors.nsText)?.textContent).toBe('C')
       })
 
-      it('swaps instantly where Element.animate is unavailable', () => {
+      it('works without motion where Element.animate is unavailable', () => {
         delete proto.animate
-        ns.show('A')
+        const id = ns.show('A') as number
         ns.show('B')
         expect(get(Selectors.nsText)?.textContent).toBe('B')
+        ns.hide(id)
+        expect(get(Selectors.ns)).toBeNull()
       })
 
-      it('swaps instantly under prefers-reduced-motion', () => {
+      it('swaps and hides instantly under prefers-reduced-motion', () => {
         vi.stubGlobal('matchMedia', () => ({ matches: true }))
-        ns.show('A')
+        const id = useNs({ showDelay: 0 }).show('A') as number
         ns.show('B')
-        expect(animateSpy).not.toHaveBeenCalled()
-        expect(get(Selectors.nsText)?.textContent).toBe('B')
+        for (const { opts } of calls)
+          expect(opts).toMatchObject({ duration: 0 })
+        ns.hide(id)
+        expect(get(Selectors.ns)).toBeNull()
       })
 
-      it('animates where matchMedia is unavailable', () => {
-        vi.stubGlobal('matchMedia', undefined)
-        ns.show('A')
-        ns.show('B')
-        expect(animateSpy).toHaveBeenCalled()
-      })
-
-      it('shuffles to the spinner alone when the new label is empty', async () => {
+      it('changes to the spinner alone when the new label is empty', () => {
         ns.show('A')
         ns.show()
-        await finishAll()
         expect(get(Selectors.nsText)?.textContent).toBe('')
       })
 
-      it('shuffles a label in on a spinner-only splash', async () => {
+      it('rises a label in on a spinner-only splash', () => {
         ns.show()
+        calls = []
         ns.show('A')
-        expect(animateSpy).toHaveBeenCalled()
-        await finishAll()
+        expect(calls).not.toEqual([])
         expect(get(Selectors.nsText)?.textContent).toBe('A')
       })
 
-      it('animates the pair and overlay out before removal on hide', async () => {
+      it('fades the splash out before removing it', () => {
         const id = ns.show('A') as number
         ns.hide(id)
 
-        expect(get(Selectors.ns)).not.toBeNull()
-        const overlay = calls.find((c) => c.opts.pseudoElement === '::before')
-        expect(overlay?.el).toBe(document.body)
-        expect(calls.length).toBe(3)
+        expect(exits().map((c) => c.el)).toEqual([get(Selectors.ns)])
+        expect(document.body.getAttribute('aria-busy')).toBe('true')
 
-        await finishAll()
+        exits()[0]?.onfinish?.()
         expect(get(Selectors.ns)).toBeNull()
-        expect(document.body.classList.contains(ClassNames.nsHost)).toBe(false)
+        expect(document.body.hasAttribute('aria-busy')).toBe(false)
       })
 
       it('treats an animating-out splash as pending removal', () => {
@@ -235,37 +181,39 @@ describe('useNs', () => {
         ns.show('B', '#b')
         ns.hide() // A animates out
         ns.hide() // must target B
-        expect(calls.filter((c) => c.opts.pseudoElement).length).toBe(2)
+        expect(exits().map((c) => c.el)).toEqual([get('#a .ns'), get('#b .ns')])
       })
 
-      it('re-show during the exit cancels it and keeps the splash', async () => {
+      it('re-show during the exit cancels it and keeps the splash', () => {
         const id = ns.show('A') as number
         ns.hide(id)
-        const exit = calls.slice()
         expect(ns.show('A')).toBe(id)
+        expect(exits()[0]?.cancel).toHaveBeenCalled()
 
-        expect(cancelled).toEqual(exit)
-        await finishAll()
-        expect(get(Selectors.ns)).not.toBeNull()
+        ns.hide(id) // the splash can leave again
+        expect(exits().length).toBe(2)
       })
 
-      it('removes at once when the splash was detached before hiding', () => {
-        const container = div('c')
-        document.body.append(container)
-        const id = ns.show('A', '#c') as number
-        const el = get(Selectors.ns) as Element
-        el.remove()
+      it('forgets a splash that other code removed', () => {
+        const id = ns.show('A') as number
+        get(Selectors.ns)?.remove()
         ns.hide(id)
-        expect(animateSpy).not.toHaveBeenCalled()
+        exits()[0]?.onfinish?.()
+        expect(ns.show('B')).not.toBe(id)
       })
 
-      it('hide mid-shuffle leaves the pair out and removes the splash', async () => {
+      it('hides in the middle of a label change', () => {
         const id = ns.show('A') as number
         ns.show('B')
         ns.hide(id)
-        await finishAll()
-        await finishAll()
+        exits()[0]?.onfinish?.()
         expect(get(Selectors.ns)).toBeNull()
+      })
+
+      it('keeps the splash invisible for showDelay', () => {
+        useNs({ showDelay: 150 }).show('Wait')
+        expect(calls[0]?.el).toBe(get(Selectors.ns))
+        expect(calls[0]?.opts).toMatchObject({ delay: 150, fill: 'backwards' })
       })
     })
 
@@ -288,16 +236,14 @@ describe('useNs', () => {
     })
 
     it('reuses an existing Nanosplash in the same container', () => {
-      ns.show('A')
-      const firstElement = get(Selectors.ns) as INSElement
-      const firstId = firstElement.nsId
+      const firstId = ns.show('A')
+      const firstElement = get(Selectors.ns)
 
-      ns.show('B')
-      const secondElement = get(Selectors.ns) as INSElement
-      const secondId = secondElement.nsId
+      const secondId = ns.show('B')
 
       const nsElements = getAll(Selectors.ns)
       expect(firstId).toBe(secondId)
+      expect(get(Selectors.ns)).toBe(firstElement)
       expect(nsElements.length).toBe(1)
     })
 
@@ -309,9 +255,7 @@ describe('useNs', () => {
 
       ns.show('On top', '#container')
 
-      expect(
-        container.firstElementChild?.classList.contains(ClassNames.ns),
-      ).toBe(true)
+      expect(container.firstElementChild?.classList.contains('ns')).toBe(true)
       expect(container.lastElementChild).toBe(existingChild)
     })
 
@@ -368,53 +312,36 @@ describe('useNs', () => {
       expect(getAll(Selectors.ns).length).toBe(0)
     })
 
-    it('removes the host class when hiding a scoped instance', () => {
-      const container = div('container')
-      document.body.append(container)
-
+    it('leaves no class or style on the host', () => {
+      document.body.append(div('container'))
       const id = ns.show('Inside', '#container') as number
-      expect(container.classList.contains(ClassNames.nsHost)).toBe(true)
+      expect(get('#container')?.className).toBe('')
+      expect(get('#container')?.hasAttribute('style')).toBe(false)
 
       ns.hide(id)
-
-      expect(container.classList.contains(ClassNames.nsHost)).toBe(false)
+      expect(get('#container')?.outerHTML).toBe('<div id="container"></div>')
     })
   })
 
   describe('style injection', () => {
-    it('injects the style element when rendering for the first time', () => {
-      expect(get('style#ns')).toBeNull()
+    it('brings the stylesheet inside the splash and leaves with it', () => {
+      const id = ns.show('Loading...') as number
+      expect(getAll('style').length).toBe(1)
+      expect(get('style')?.parentElement).toBe(get(Selectors.ns))
 
-      ns.show('Loading...')
-
-      const styleElement = get('style#ns')
-      expect(styleElement).toBeTruthy()
-      expect(styleElement).toBeInstanceOf(HTMLStyleElement)
-      expect(styleElement?.parentElement).toBe(document.head)
+      ns.hide(id)
+      expect(get('style')).toBeNull()
     })
 
-    it('does not inject the style element just by creating the API', () => {
-      expect(get('style#ns')).toBeNull()
+    it('does not touch the page just by creating the API', () => {
+      expect(get('style')).toBeNull()
     })
 
     it('does not duplicate style tags across multiple show calls', () => {
       ns.show('Loading...')
       ns.show('Loading again')
 
-      expect(getAll('style#ns').length).toBe(1)
-    })
-
-    it('replaces stale style content if an old ns style exists', () => {
-      ns.show('Loading...')
-      const oldStyle = get('style#ns') as HTMLStyleElement
-      oldStyle.textContent = '/* stale */'
-
-      ns.show('Fresh load')
-      const replacedStyle = get('style#ns') as HTMLStyleElement
-
-      expect(replacedStyle).toBeTruthy()
-      expect(replacedStyle.textContent).not.toBe('/* stale */')
-      expect(replacedStyle).not.toBe(oldStyle)
+      expect(getAll('style').length).toBe(1)
     })
   })
 
@@ -429,20 +356,6 @@ describe('useNs', () => {
       vi.useRealTimers()
     })
 
-    it('sets the show delay custom property on the host', () => {
-      useNs({ showDelay: 150 }).show('Wait')
-      expect(document.body.style.getPropertyValue('--ns-show-delay')).toBe(
-        '150ms',
-      )
-    })
-
-    it('defaults the show delay to 0ms without timing options', () => {
-      ns.show('Now')
-      expect(document.body.style.getPropertyValue('--ns-show-delay')).toBe(
-        '0ms',
-      )
-    })
-
     it('removes immediately when hidden within the show delay window', () => {
       const tns = useNs({ showDelay: 200, minDuration: 500 })
       const id = tns.show('Fast') as number
@@ -451,7 +364,6 @@ describe('useNs', () => {
       tns.hide(id)
 
       expect(getAll(Selectors.ns).length).toBe(0)
-      expect(document.body.style.getPropertyValue('--ns-show-delay')).toBe('')
     })
 
     it('hides immediately after the delay window when no minDuration is set', () => {
@@ -740,7 +652,7 @@ describe('useNs', () => {
   describe('theming', () => {
     it('exposes public --ns-* theming hooks in the injected stylesheet', () => {
       ns.show('Themed')
-      const css = get('style#ns')?.textContent ?? ''
+      const css = get('.ns style')?.textContent ?? ''
 
       for (const hook of [
         '--ns-color',
@@ -750,6 +662,7 @@ describe('useNs', () => {
         '--ns-bg',
         '--ns-z-index',
         '--ns-blur',
+        '--ns-shadow-color',
       ]) {
         expect(css).toContain(hook)
       }
@@ -757,20 +670,15 @@ describe('useNs', () => {
 
     it('respects prefers-reduced-motion in the stylesheet', () => {
       ns.show('Calm')
-      const css = get('style#ns')?.textContent ?? ''
+      const css = get('.ns style')?.textContent ?? ''
       expect(css).toContain('prefers-reduced-motion')
     })
 
-    it('only declares --ns-* custom properties, so it cannot override page variables', () => {
+    it('declares no custom properties, so it cannot override page variables', () => {
       ns.show('Loading…')
-      const css = get('style#ns')?.textContent ?? ''
-      const declared = [...css.matchAll(/(?<=[{;\s])(--[\w-]+)\s*:/g)].map(
-        (m) => m[1],
-      )
-
+      const css = get('.ns style')?.textContent ?? ''
       // The host is the page's own element (often `body`), see #62.
-      expect(declared).toContain('--ns-bg')
-      expect(declared.filter((name) => !name.startsWith('--ns-'))).toEqual([])
+      expect(css).not.toMatch(/[{;\s]--[\w-]+\s*:/)
     })
   })
 
@@ -795,25 +703,24 @@ describe('useNs', () => {
 
     it('pins the overlay to the viewport for a body-level splash without touching body layout', () => {
       ns.show('Loading…')
-      const css = get('style#ns')?.textContent ?? ''
+      const css = get('.ns style')?.textContent ?? ''
 
-      // Neither the whole `body.nsh` host nor its backdrop should be forced
-      // out of normal flow — only the overlay pieces (::before and .ns).
-      expect(css).not.toMatch(/body\.nsh\s*,/)
-      expect(css).toMatch(
-        /body\.nsh::before\s*,\s*body\.nsh\s*>\s*\.ns\s*\{[^}]*position:\s*fixed/,
-      )
+      expect(css).toContain('body>.ns{position:fixed}')
     })
   })
 
   describe('robustness', () => {
-    it('safely removes foreign .ns elements it did not create', () => {
+    it('leaves foreign .ns elements alone', () => {
       const rogue = document.createElement('div')
-      rogue.className = ClassNames.ns
+      rogue.className = 'ns'
+      rogue.textContent = 'mine'
       document.body.append(rogue)
 
+      const id = ns.show('A')
+      expect(id).not.toBeNull()
       expect(() => ns.hide('*')).not.toThrow()
-      expect(getAll(Selectors.ns).length).toBe(0)
+      expect([...getAll(Selectors.ns)]).toEqual([rogue])
+      expect(rogue.textContent).toBe('mine')
     })
   })
 
