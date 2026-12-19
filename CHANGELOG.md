@@ -2,6 +2,13 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [4.2.1] — 2026-12-19
+
+### Changed
+
+- **Dev dependencies upgraded to latest**, including Vite+ 1.11, Vitest 5.1, TypeScript 7.1 and jsdom 31. The published bundles are rebuilt with the new toolchain; the library source and its behavior are unchanged. `bun audit` now reports no vulnerabilities.
+- `docs/index.html` shows the current version; it still said 4.1.2. The label is now filled in from `package.json` at build time.
+
 ## [4.2.0] — 2026-12-17
 
 ### Changed
@@ -79,6 +86,7 @@ All notable changes to Nanosplash are documented here.
 
 See the [GitHub releases](https://github.com/isakhauge/nanosplash/releases).
 
+[4.2.1]: https://github.com/isakhauge/nanosplash/compare/v4.2.0...v4.2.1
 [4.2.0]: https://github.com/isakhauge/nanosplash/compare/v4.1.5...v4.2.0
 [4.1.6]: https://github.com/isakhauge/nanosplash/compare/v4.1.5...v4.1.6
 [4.1.5]: https://github.com/isakhauge/nanosplash/compare/v4.1.4...v4.1.5
