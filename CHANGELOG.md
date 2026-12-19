@@ -2,6 +2,12 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [4.2.2] — 2026-12-19
+
+### Fixed
+
+- **Background no longer blinks in dark mode on pages that use their own `--bg`.** The host class `.nsh` declared private aliases with generic names (`--bg`, `--color`, `--size`, `--font`, `--weight`, `--blur` and others) on the page's own element, so they overrode page variables of the same name while a splash was up. A `body` painted with `var(--bg)` turned translucent on mount and snapped back on removal. The aliases are gone: the stylesheet uses the public `--ns-*` properties directly, and the one computed value is now `--ns-rel-size`. ([#62](https://github.com/isakhauge/nanosplash/issues/62))
+
 ## [4.2.1] — 2026-12-19
 
 ### Changed
