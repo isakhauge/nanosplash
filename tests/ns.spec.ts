@@ -193,6 +193,13 @@ describe('useNs', () => {
         expect(get(Selectors.nsText)?.textContent).toBe('B')
       })
 
+      it('animates where matchMedia is unavailable', () => {
+        vi.stubGlobal('matchMedia', undefined)
+        ns.show('A')
+        ns.show('B')
+        expect(animateSpy).toHaveBeenCalled()
+      })
+
       it('shuffles to the spinner alone when the new label is empty', async () => {
         ns.show('A')
         ns.show()
