@@ -122,18 +122,15 @@
 
 /* Nanosplash host */
 .nsh {
-  --color: var(--ns-color);
-  --size: var(--ns-size);
-  --relSize: calc(var(--size) * 0.9);
-  --font: var(--ns-font);
-  --weight: var(--ns-weight);
-  --bg: var(--ns-bg);
-  --zIdx: var(--ns-z-index);
-  --blur: var(--ns-blur);
-  --shadowColor: var(--ns-shadow-color);
+  /*
+   * The host is the page's own element, often `body`: any property set here
+   * is inherited by page content. Keep every name `--ns-` prefixed so it
+   * cannot override a variable of the page (#62).
+   */
+  --ns-rel-size: calc(var(--ns-size) * 0.9);
 
   position: relative;
-  z-index: var(--zIdx);
+  z-index: var(--ns-z-index);
   &::before {
     animation: nsFade 0.2s linear backwards;
     animation-delay: var(--ns-show-delay);
@@ -144,9 +141,9 @@
     right: 0;
     position: absolute;
     content: '';
-    background-color: var(--bg);
-    backdrop-filter: var(--blur);
-    z-index: calc(var(--zIdx) + 1);
+    background-color: var(--ns-bg);
+    backdrop-filter: var(--ns-blur);
+    z-index: calc(var(--ns-z-index) + 1);
     border-radius: inherit; /* Inherit border radius from parent */
   }
 }
@@ -176,25 +173,25 @@ body.nsh > .ns {
   justify-content: center;
   align-items: center;
   position: absolute;
-  z-index: calc(var(--zIdx) + 2);
+  z-index: calc(var(--ns-z-index) + 2);
   animation: nsFade 2s backwards;
   animation-delay: var(--ns-show-delay);
-  gap: var(--relSize);
+  gap: var(--ns-rel-size);
 }
 
 /* Nanosplash text */
 .nst {
-  color: var(--color);
-  font-size: var(--size);
-  font-family: var(--font), sans-serif;
-  font-weight: var(--weight);
+  color: var(--ns-color);
+  font-size: var(--ns-size);
+  font-family: var(--ns-font), sans-serif;
+  font-weight: var(--ns-weight);
   /* 80% of the .ns host, minus the spinner beside it */
-  max-width: calc(80% - var(--relSize));
+  max-width: calc(80% - var(--ns-rel-size));
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-  text-shadow: 0 0 0.06rem var(--shadowColor);
-  filter: drop-shadow(0 0 0.07rem var(--shadowColor));
+  text-shadow: 0 0 0.06rem var(--ns-shadow-color);
+  filter: drop-shadow(0 0 0.07rem var(--ns-shadow-color));
   animation: nsAscend 0.5s backwards;
   animation-delay: var(--ns-show-delay);
 }
@@ -212,11 +209,11 @@ body.nsh > .ns .nst {
 /* Nanosplash spinner */
 .nss {
   display: block;
-  width: var(--relSize);
-  height: var(--relSize);
+  width: var(--ns-rel-size);
+  height: var(--ns-rel-size);
   animation: nsAscend 0.5s backwards;
   animation-delay: var(--ns-show-delay);
-  filter: drop-shadow(0 0 0.07rem var(--shadowColor));
+  filter: drop-shadow(0 0 0.07rem var(--ns-shadow-color));
   & > svg {
     display: block;
     width: inherit;
@@ -225,7 +222,7 @@ body.nsh > .ns .nst {
   }
   & .path {
     fill: none;
-    stroke: var(--color);
+    stroke: var(--ns-color);
     stroke-linecap: round;
     stroke-dasharray: 1, 1100;
     animation: nsDash 6s ease-in-out infinite;

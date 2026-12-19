@@ -760,6 +760,18 @@ describe('useNs', () => {
       const css = get('style#ns')?.textContent ?? ''
       expect(css).toContain('prefers-reduced-motion')
     })
+
+    it('only declares --ns-* custom properties, so it cannot override page variables', () => {
+      ns.show('Loading…')
+      const css = get('style#ns')?.textContent ?? ''
+      const declared = [...css.matchAll(/(?<=[{;\s])(--[\w-]+)\s*:/g)].map(
+        (m) => m[1],
+      )
+
+      // The host is the page's own element (often `body`), see #62.
+      expect(declared).toContain('--ns-bg')
+      expect(declared.filter((name) => !name.startsWith('--ns-'))).toEqual([])
+    })
   })
 
   describe('scroll position', () => {
