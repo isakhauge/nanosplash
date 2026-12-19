@@ -51,7 +51,7 @@
     }
     .splash  { animation: splash 8s linear infinite; }
     .spinner { animation: rise 8s linear infinite; }
-    .arc     { fill: none; stroke: #2f4f4f; stroke-linecap: round; stroke-dasharray: 1 21; animation: dash 2s linear infinite; }
+    .arc     { fill: none; stroke: #2f4f4f; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1 21; animation: dash 2s linear infinite; }
     .label   { fill: #2f4f4f; font-size: 26px; font-weight: 400; opacity: 0; animation: label 8s linear infinite; }
     /* Negative delay = start mid-cycle, so label n begins at 1.5 s * n */
     .l2 { animation-delay: -6.5s; }
@@ -96,8 +96,8 @@
       <rect x="60" y="30" width="680" height="300" fill="#ffffff" fill-opacity="0.9"/>
     </g>
     <g class="spinner">
-      <!-- 0.9em wide for 26px text: 23.4px for 8 units -->
-      <circle class="arc" r="3.5" transform="translate(323 183) scale(2.925)"/>
+      <!-- 0.9em wide for 26px text: 23.4px for 9 units -->
+      <circle class="arc" r="3.5" transform="translate(323 183) scale(2.6)"/>
     </g>
     <text class="label l1" x="366" y="192">Loading user</text>
     <text class="label l2" x="366" y="192">Loading posts</text>

@@ -17,6 +17,7 @@
 /* Only the dash moves. Nothing rotates, so the spinner cannot wobble (#52). */
 .ns svg {
   animation: ns 2s linear infinite;
+  stroke-width: 1.4;
   stroke-linecap: round;
   stroke-dasharray: 1 21;
   stroke: currentColor;
