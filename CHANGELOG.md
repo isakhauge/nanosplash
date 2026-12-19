@@ -7,7 +7,7 @@ All notable changes to Nanosplash are documented here.
 ### Changed
 
 - **Dev dependencies upgraded to latest**, including Vite+ 1.11, Vitest 5.1, TypeScript 7.1 and jsdom 31. The published bundles are rebuilt with the new toolchain; the library source and its behavior are unchanged. `bun audit` now reports no vulnerabilities.
-- `docs/index.html` shows the current version; it still said 4.1.2.
+- `docs/index.html` shows the current version; it still said 4.1.2. The label is now filled in from `package.json` at build time.
 
 ## [4.2.0] — 2026-12-17
 
