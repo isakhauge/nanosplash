@@ -28,10 +28,10 @@ function client() {
       for (const l of ['A', 'B', 'C', 'D']) api.show(l); await until(() => text(q('.ns')) === 'D', 'label'); await sleep(700); eq(text(q('.ns')), 'D')
     },
     'a changed label is animated': async ({ api, q, d }) => {
-      api.show('A'); await sleep(350); api.show('B'); ok(d.getAnimations().some((a) => a.constructor.name === 'Animation'), 'no animation')
+      api.show('A'); await sleep(350); api.show('B'); ok(q('.nst').getAnimations().some((a) => a.playState === 'running'), 'no animation')
     },
     'hide is animated, then cleans the host': async ({ api, q }) => {
-      const h = q('#a'), before = h.getAttribute('style').replace(/\s/g, ''), id = api.show('A', '#a'); eq(h.getAttribute('aria-busy'), 'true'); await sleep(50); api.hide(id); ok(q('#a>.ns'), 'removed at once')
+      const h = q('#a'), before = h.getAttribute('style').replace(/\s/g, ''), id = api.show('A', '#a'); eq(h.getAttribute('aria-busy'), 'true'); await sleep(50); api.hide(id); ok(q('#a>.ns'), 'removed at once'); await sleep(120); { const o = +getOpacity(q('#a>.ns')); ok(o > 0 && o < 1, 'no fade, opacity ' + o) }
       await until(() => !q('#a>.ns'), 'removal'); eq(h.className, ''); eq(h.hasAttribute('aria-busy'), false); eq(h.getAttribute('style').replace(/\s/g, ''), before)
     },
     'FIFO across nested hosts': async ({ api, q }) => {
@@ -74,8 +74,8 @@ function client() {
     },
     'showDelay: appears afterwards': async ({ use, q }) => { if (!use) return; use({ showDelay: 200 }).show('A'); await sleep(50); eq(getOpacity(q('.ns')), '0'); await sleep(2400); eq(getOpacity(q('.ns')), '1') },
     'minDuration: waits, then leaves': async ({ use, q }) => {
-      if (!use) return; const n = use({ minDuration: 400 }); const t = performance.now(); n.hide(n.show('A')); await sleep(250); ok(q('.ns'), 'too early'); eq(q('.ns').getAnimations().some((a) => a.constructor.name === 'Animation' && a.effect.getComputedTiming().progress > 0), false, 'fading early')
-      await until(() => !q('.ns'), 'gone'); ok(performance.now() - t >= 390, 'early')
+      if (!use) return; const n = use({ minDuration: 900 }); const t = performance.now(); n.hide(n.show('A')); await sleep(500); ok(q('.ns'), 'too early'); eq(getOpacity(q('.ns')), '1', 'fading early')
+      await until(() => !q('.ns'), 'gone'); ok(performance.now() - t >= 890, 'early')
     },
     'minDuration: show rescues': async ({ use, q }) => { if (!use) return; const n = use({ minDuration: 200 }); const id = n.show('A'); n.hide(id); eq(n.show('B'), id); await sleep(700); ok(q('.ns'), 'lost') },
     'instances share splashes, keep own timing': async ({ use, api, q }) => {
