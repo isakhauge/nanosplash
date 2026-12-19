@@ -1,7 +1,5 @@
 import { defineConfig, type LibraryFormats } from 'vite-plus'
 import path from 'node:path'
-import { config } from 'dotenv'
-config()
 
 const name = 'ns'
 const format = (process.env?.format ?? '') as LibraryFormats
