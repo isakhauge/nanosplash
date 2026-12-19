@@ -16,7 +16,19 @@ Or via CDN, no build step:
 <script src="https://unpkg.com/nanosplash/dist/iife/ns.iife.js"></script>
 ```
 
-This exposes a global `useNs` function.
+The script creates one API instance and exposes it as `window.ns` when the page's `load` event fires:
+
+```html
+<script>
+  addEventListener('load', () => ns.show('Loading…'))
+</script>
+```
+
+`useNs` and its [anti-flicker timing](#anti-flicker-timing) options are only available in the npm package.
+
+### Supported browsers
+
+Chrome and Edge 125, Firefox 127, Safari 17.5, and later versions.
 
 ---
 
@@ -24,9 +36,9 @@ This exposes a global `useNs` function.
 
 The sole entry point for the Nanosplash API. Call this function to obtain an API object exposing `show`, `hide`, and `version`.
 
-Creating the API does not modify the DOM. Styles are injected lazily the first time `show()` renders an instance.
+Creating the API does not modify the DOM. Each splash brings its own styles and takes them along when it is hidden.
 
-Anti-flicker timing is configured here — once, for the whole API instance — so every splash behaves consistently. See [Anti-Flicker Timing](#anti-flicker-timing).
+Anti-flicker timing, available in the npm package, is configured here — once, for the whole API instance — so every splash behaves consistently. See [Anti-Flicker Timing](#anti-flicker-timing).
 
 ```ts
 const ns = useNs()
@@ -132,7 +144,7 @@ const [user, posts, ok] = await ns.show(
 
 ### `hide(id?)`
 
-Removes one or all active Nanosplash instances from the DOM and cleans up any host class applied to their parent containers.
+Removes one or all active Nanosplash instances from the DOM and clears `aria-busy` on their containers.
 
 **Signature**
 
@@ -156,7 +168,7 @@ hide(id?: int | '*'): void
 
 If the target instance was shown with `minDuration` and has not been visible long enough, removal is deferred until the minimum has elapsed. An instance still inside its `showDelay` window is removed immediately and never becomes visible.
 
-A visible splash animates out before it is removed: the spinner and label pan up while fading out and the overlay fades (300 ms). While animating out it counts as pending removal (skipped by FIFO `hide()`); a `show()` on the same container cancels the exit and recycles it. Under `prefers-reduced-motion: reduce`, or where the Web Animations API is unavailable, removal is immediate.
+A visible splash fades out (300 ms) before it is removed. While fading out it counts as pending removal (skipped by FIFO `hide()`); a `show()` on the same container cancels the fade and recycles it. Under `prefers-reduced-motion: reduce`, or where the Web Animations API is unavailable, removal is immediate.
 
 **Examples**
 
@@ -212,7 +224,7 @@ ns.show('Step 1…', '#panel')
 ns.show('Step 2…', '#panel') // Updates the text; does not create a second spinner
 ```
 
-A label change shuffles the spinner and label as a pair: the current pair pans up while fading out, then the pair with the new label rises from below into place while fading in (300 ms each, one after the other). The spinner element is kept, so its arc animation continues without restarting. This is what a sequence of labeled jobs looks like between steps. Changes made mid-shuffle coalesce to the latest label. An unchanged label does not re-animate, the change is not subject to `showDelay`, and under `prefers-reduced-motion: reduce` (or where the Web Animations API is unavailable) the swap is instant.
+A new label is written at once, then the spinner and label rise into place together while fading in (300 ms). The spinner element is kept, so its arc animation continues without restarting. This is what a sequence of labeled jobs looks like between steps. Several quick changes always end on the latest label. An unchanged label does not re-animate, the change is not subject to `showDelay`, and under `prefers-reduced-motion: reduce` (or where the Web Animations API is unavailable) the swap is instant.
 
 ### FIFO Queue
 
@@ -222,9 +234,17 @@ All active instances are internally ordered by their creation timestamp. When `h
 
 When no container is provided, Nanosplash attaches to the document body, but the overlay itself is pinned to the viewport (`position: fixed`) rather than the document. `body` is never taken out of normal flow, so showing or hiding a full-page splash never disturbs `window.scrollY`.
 
-### Host Class
+### Busy Containers
 
-Whenever a Nanosplash is mounted inside a container, a CSS host class is added to that container. This class is automatically removed when the instance is hidden, enabling scoped overlay styling without leaving residual state.
+The container of a splash gets `aria-busy="true"` while the splash is up, and nothing else: no class and no inline style. To style a busy container, select the attribute:
+
+```css
+#dashboard[aria-busy='true'] {
+  min-height: 12rem;
+}
+```
+
+A container without a `position` of its own is `relative` while it holds a splash. A position that your CSS sets is left alone.
 
 ### Anti-Flicker Timing
 
@@ -237,7 +257,9 @@ interface NsOptions {
 }
 ```
 
-- **`showDelay`** — the splash is inserted immediately (IDs, recycling, and FIFO behave as usual) but stays invisible for the given number of milliseconds via CSS `animation-delay`. If it is hidden before the delay elapses, it is removed without ever becoming visible. This prevents a flash of spinner on operations that finish quickly.
+These options are available in the npm package. The CDN script always shows and hides without them.
+
+- **`showDelay`** — the splash is inserted immediately (IDs, recycling, and FIFO behave as usual) but stays invisible for the given number of milliseconds. If it is hidden before the delay elapses, it is removed without ever becoming visible. This prevents a flash of spinner on operations that finish quickly.
 - **`minDuration`** — once visible, the splash stays on screen at least this long. A `hide()` call arriving earlier is deferred until the minimum has passed. This prevents a barely-visible blink.
 
 Combining both gives the classic anti-flicker pattern:
@@ -254,15 +276,15 @@ Every Nanosplash element is announced politely to assistive technology:
 - The splash element has `role="status"` and `aria-live="polite"`, so the text label is read aloud when it appears or changes.
 - The spinner SVG is `aria-hidden="true"`.
 - The host container gets `aria-busy="true"` while a splash is active, removed on hide.
-- Under `prefers-reduced-motion: reduce`, fades and entrance animations are disabled and the spinner rotates slowly and steadily with a static arc.
+- Under `prefers-reduced-motion: reduce`, fades and movement are disabled, and the spinner's arc grows, shrinks and travels six times slower.
 
 ### Theming
 
-The injected stylesheet defines its theming defaults on `:where(:root)` — zero specificity — so any rule of yours wins, regardless of stylesheet load order. Override globally on `:root` or per container:
+Nanosplash never sets a `--ns-*` property itself. The defaults apply only where you set nothing, so any value of yours wins, regardless of stylesheet load order. This also means that a default cannot be read from the page with `getComputedStyle`. Set properties globally on `:root` or per container:
 
 ```css
 :root {
-  --ns-color: tomato; /* spinner + text color (default: DarkSlateGray) */
+  --ns-color: tomato; /* spinner + text color (default: DarkSlateGray, dark: #fafafa) */
   --ns-size: 24px; /* base size; spinner scales from it (default: 20px) */
   --ns-font: 'Inter', 'Helvetica'; /* text font stack */
   --ns-weight: 500; /* text font weight (default: 400) */
@@ -271,7 +293,8 @@ The injected stylesheet defines its theming defaults on `:where(:root)` — zero
     0,
     0,
     0.8
-  ); /* overlay background (default: rgba(255,255,255,0.9)) */
+  ); /* overlay background (default: rgba(255,255,255,0.9), dark: rgba(9,9,11,0.85)) */
+  --ns-shadow-color: transparent; /* text + spinner shadow (default: rgba(0,0,0,0.25), dark: rgba(255,255,255,0.35)) */
   --ns-z-index: 100; /* overlay z-index (default: 9999999999) */
   --ns-blur: blur(2px); /* backdrop blur (default: blur(5px)) */
 }
@@ -282,3 +305,5 @@ The injected stylesheet defines its theming defaults on `:where(:root)` — zero
   --ns-bg: rgba(0, 0, 0, 0.6);
 }
 ```
+
+The light and dark defaults follow `prefers-color-scheme`. Set `data-theme="light"` or `data-theme="dark"` on the root element to choose one yourself.

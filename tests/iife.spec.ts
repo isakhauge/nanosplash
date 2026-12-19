@@ -12,5 +12,11 @@ describe('iife entry', () => {
     expect(typeof api?.show).toBe('function')
     expect(typeof api?.hide).toBe('function')
     expect(typeof api?.version).toBe('string')
+
+    const id = api?.show('Loading…') as number
+    expect(document.querySelector('.ns div')?.textContent).toBe('Loading…')
+    api?.show('Almost done')
+    api?.hide(id)
+    expect(document.querySelector('.ns')).toBeNull()
   })
 })

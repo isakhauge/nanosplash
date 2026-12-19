@@ -7,64 +7,60 @@
   </defs>
   <style>
     /*
-     * 8 s loop, mirroring src/style/ns.css:
-     *   0.0-0.2 s  overlay fades in           (nsFade 0.2s)
-     *   0.0-0.5 s  spinner ascends            (nsAscend 0.5s)
-     *   each label: 1.5 s per label. The previous label disappears and the
-     *               new one fades in with a 10px rise over 0.3 s, as the
-     *               library does on a label change.
-     *   6.3-6.5 s  overlay + splash fade out
-     *   6.5-8.0 s  page idle
+     * 8 s loop, mirroring src/style/ns.css and src/composables/ns.ts:
+     *   0.0-0.3 s  splash fades in, spinner and first label rise
+     *   every 1.5 s  a new label is written, and spinner and label rise
+     *               together (0.6em, 0.3 s)
+     *   6.0-6.3 s  splash fades out
+     *   6.3-8.0 s  page idle
      */
-    /* Spinner: nsDash, the dash travels a fixed 8-lap path, nothing rotates */
+    /* Spinner: only the dash moves around the circle, nothing rotates */
     @keyframes dash {
-      0%    { stroke-dasharray: 1, 1100;  stroke-dashoffset: 0; }
-      12.5% { stroke-dasharray: 90, 1100; stroke-dashoffset: -65.46; }
-      25%   { stroke-dasharray: 1, 1100;  stroke-dashoffset: -219.91; }
-      37.5% { stroke-dasharray: 90, 1100; stroke-dashoffset: -285.37; }
-      50%   { stroke-dasharray: 1, 1100;  stroke-dashoffset: -439.82; }
-      62.5% { stroke-dasharray: 90, 1100; stroke-dashoffset: -505.28; }
-      75%   { stroke-dasharray: 1, 1100;  stroke-dashoffset: -659.73; }
-      87.5% { stroke-dasharray: 90, 1100; stroke-dashoffset: -725.19; }
-      100%  { stroke-dasharray: 1, 1100;  stroke-dashoffset: -879.65; }
+      50% { stroke-dasharray: 16 6; }
+      to  { stroke-dashoffset: -44; }
     }
-    @keyframes spin { to { stroke-dashoffset: -125.66; } }
-    @keyframes overlay {
+    @keyframes splash {
       0%     { opacity: 0; }
-      2.5%   { opacity: 1; }
-      78.75% { opacity: 1; }
-      81.25% { opacity: 0; }
+      3.75%  { opacity: 1; }
+      75%    { opacity: 1; }
+      78.75% { opacity: 0; }
       100%   { opacity: 0; }
     }
-    @keyframes spinnerAscend {
-      0%     { opacity: 0; transform: translateY(13px); }
-      6.25%  { opacity: 1; transform: translateY(0); }
-      78.75% { opacity: 1; transform: translateY(0); }
-      81.25% { opacity: 0; transform: translateY(0); }
-      100%   { opacity: 0; transform: translateY(13px); }
+    /* The spinner rises with every label: 4 times 1.5 s, then idle */
+    @keyframes rise {
+      0%, 18.75%, 37.5%, 56.25%     { opacity: 0; transform: translateY(15.6px); }
+      3.75%, 22.5%, 41.25%, 60%     { opacity: 1; transform: none; }
+      18.749%, 37.499%, 56.249%     { opacity: 1; transform: none; }
+      100%                          { opacity: 1; transform: none; }
     }
     /* One label lifetime = 1.5 s of the 8 s loop; phase-shifted per label */
-    @keyframes labelAscend {
-      0%      { opacity: 0; transform: translateY(10px); }
-      3.75%   { opacity: 1; transform: translateY(0); }
-      18.75%  { opacity: 1; transform: translateY(0); }
-      18.751% { opacity: 0; transform: translateY(10px); }
-      100%    { opacity: 0; transform: translateY(10px); }
+    @keyframes label {
+      0%      { opacity: 0; transform: translateY(15.6px); }
+      3.75%   { opacity: 1; transform: none; }
+      18.75%  { opacity: 1; transform: none; }
+      18.751% { opacity: 0; transform: translateY(15.6px); }
+      100%    { opacity: 0; transform: translateY(15.6px); }
     }
-    .overlay { animation: overlay 8s linear infinite; }
-    .spinner { animation: spinnerAscend 8s ease-out infinite; }
-    .path    { stroke: #2f4f4f; stroke-width: 8; stroke-linecap: round; fill: none; stroke-dasharray: 1, 1100; animation: dash 6s ease-in-out infinite; }
-    .label   { fill: #2f4f4f; font-size: 26px; font-weight: 400; opacity: 0; animation: labelAscend 8s ease-out infinite; }
-    /* Negative delay = start mid-cycle, so label n begins at 0.3 s + 1.5 s * n */
-    .l1 { animation-delay: -7.7s; }
-    .l2 { animation-delay: -6.2s; }
-    .l3 { animation-delay: -4.7s; }
-    .l4 { animation-delay: -3.2s; }
+    /* The last label stays until the splash has faded out */
+    @keyframes last {
+      0%      { opacity: 0; transform: translateY(15.6px); }
+      3.75%   { opacity: 1; transform: none; }
+      22.5%   { opacity: 1; transform: none; }
+      22.501% { opacity: 0; transform: none; }
+      100%    { opacity: 0; transform: none; }
+    }
+    .splash  { animation: splash 8s linear infinite; }
+    .spinner { animation: rise 8s linear infinite; }
+    .arc     { fill: none; stroke: #2f4f4f; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1 21; animation: dash 2s linear infinite; }
+    .label   { fill: #2f4f4f; font-size: 26px; font-weight: 400; opacity: 0; animation: label 8s linear infinite; }
+    /* Negative delay = start mid-cycle, so label n begins at 1.5 s * n */
+    .l2 { animation-delay: -6.5s; }
+    .l3 { animation-delay: -5s; }
+    .l4 { animation-name: last; animation-delay: -3.5s; }
     @media (prefers-reduced-motion: reduce) {
-      .overlay, .spinner, .label { animation: none; }
-      .overlay, .spinner, .l1 { opacity: 1; }
-      .l2, .l3, .l4 { opacity: 0; }
-      .path { animation: spin 6s linear infinite; stroke-dasharray: 90, 1100; }
+      .splash, .spinner, .label { animation: none; }
+      .l1 { opacity: 1; }
+      .arc { animation-duration: 12s; }
     }
   </style>
 
@@ -94,21 +90,18 @@
     <rect x="482" y="236" width="200" height="70" rx="12" fill="#f0f0f3"/>
   </g>
 
-  <!-- Nanosplash overlay -->
-  <g clip-path="url(#card)">
-    <rect class="overlay" x="60" y="30" width="680" height="300" fill="#ffffff" fill-opacity="0.9"/>
-  </g>
-
-  <!-- Spinner, centered on the card -->
-  <g class="spinner">
-    <g transform="translate(304.775 164.775) scale(0.729)">
-      <path class="path" d="M45 25a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0a20 20 0 0 1-40 0a20 20 0 0 1 40 0"/>
+  <!-- Splash: overlay, spinner and labels are one layer -->
+  <g class="splash">
+    <g clip-path="url(#card)">
+      <rect x="60" y="30" width="680" height="300" fill="#ffffff" fill-opacity="0.9"/>
     </g>
+    <g class="spinner">
+      <!-- 0.9em wide for 26px text: 23.4px for 9 units -->
+      <circle class="arc" r="3.5" transform="translate(323 183) scale(2.6)"/>
+    </g>
+    <text class="label l1" x="366" y="192">Loading user</text>
+    <text class="label l2" x="366" y="192">Loading posts</text>
+    <text class="label l3" x="366" y="192">Loading comments</text>
+    <text class="label l4" x="366" y="192">Almost done</text>
   </g>
-
-  <!-- Labels: each a fresh element in the library, so each ascends in -->
-  <text class="label l1" x="366" y="192">Loading user</text>
-  <text class="label l2" x="366" y="192">Loading posts</text>
-  <text class="label l3" x="366" y="192">Loading comments</text>
-  <text class="label l4" x="366" y="192">Almost done</text>
 </svg>

@@ -1,11 +1,22 @@
 import { defineConfig, type LibraryFormats } from 'vite-plus'
 import path from 'node:path'
+import { compactCss } from './scripts/compact-css.ts'
 
 const name = 'ns'
 const format = (process.env?.format ?? '') as LibraryFormats
 const entry = (process.env?.entry ?? '') as string
 
 export default defineConfig({
+  // The CDN entry takes no options, so its bundle leaves the timing code out
+  define: { TIMING: !entry.endsWith('iife.ts') },
+  plugins: [
+    {
+      name: 'compact-css',
+      enforce: 'pre',
+      transform: (code, id) =>
+        id.includes('/ns.css') ? compactCss(code) : undefined,
+    },
+  ],
   fmt: {
     semi: false,
     singleQuote: true,
@@ -17,6 +28,21 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // The CDN bundle has no timing code, so its entry is tested without it
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'npm',
+          exclude: ['**/node_modules/**', 'tests/iife.spec.ts'],
+        },
+      },
+      {
+        extends: true,
+        define: { TIMING: false },
+        test: { name: 'cdn', include: ['tests/iife.spec.ts'] },
+      },
+    ],
     css: true,
     coverage: {
       enabled: true,
@@ -34,6 +60,11 @@ export default defineConfig({
     },
   },
   build: {
+    target: ['chrome125', 'edge125', 'firefox127', 'safari17.5'],
+    cssMinify: false,
+    rolldownOptions: {
+      output: { minify: true, generatedCode: { symbols: false } },
+    },
     lib: {
       entry: entry, // Path to your library's entry point
       name: name,

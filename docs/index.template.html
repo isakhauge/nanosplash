@@ -672,7 +672,7 @@
         </div>
         <div class="stat-row">
           <span><b>v__VERSION__</b></span>
-          <span><b>2.6 kB</b> gzipped</span>
+          <span><b>1.3 kB</b> gzipped</span>
           <span><b>2</b> functions</span>
           <span><b>0</b> dependencies</span>
           <span><b>100%</b> test coverage</span>
@@ -824,10 +824,9 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
         <span class="eyebrow">--ns-* custom properties</span>
         <h2>Make it yours.</h2>
         <p>
-          Every visual knob is a public CSS custom property with defaults
-          declared on <code>:where(:root)</code> — zero specificity, so your
-          overrides always win. Adjust these while the splash is showing;
-          changes apply live.
+          Every visual knob is a public CSS custom property whose default
+          applies only where you set nothing, so your overrides always win.
+          Adjust these while the splash is showing; changes apply live.
         </p>
         <div class="preset-row">
           <button data-preset="default">Default</button>
@@ -903,8 +902,8 @@ ns.<span class="f">show</span>(<span class="s">'Almost there'</span>, <span clas
         </div>
         <p class="note">
           The spinner animation also respects
-          <code>prefers-reduced-motion</code> — with it enabled, the dash
-          animation is replaced by a slow, steady rotation.
+          <code>prefers-reduced-motion</code> — with it enabled, the spinner
+          moves six times slower.
         </p>
       </section>
 

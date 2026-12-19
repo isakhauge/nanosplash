@@ -34,7 +34,7 @@ Waiting is part of every app. Nanosplash makes it a calm, crafted moment: a soft
 <p align="center">
   <picture>
     <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/features-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/features-light.svg" width="100%" alt="No flicker. Just flow. Fast work shows nothing. Slow work never flashes. Every step, named. Hand over your promises. The label follows along. Barely there. 2.6 kB gzipped. Zero dependencies. Any space. Any size. The whole page, or a single card.">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/features-light.svg" width="100%" alt="No flicker. Just flow. Fast work shows nothing. Slow work never flashes. Every step, named. Hand over your promises. The label follows along. Barely there. 1.3 kB gzipped. Zero dependencies. Any space. Any size. The whole page, or a single card.">
   </picture>
 </p>
 
@@ -42,8 +42,8 @@ Flicker-free timing is opt-in: set [`showDelay` and `minDuration`](#anti-flicker
 
 ## Why Nanosplash
 
-- **~2.6 kB gzipped.** Smaller than most icons. Nothing else to ship.
-- **Zero dependencies.** Plain TypeScript, plain CSS, injected once on first use.
+- **~1.3 kB gzipped.** Smaller than most icons. Nothing else to ship.
+- **Zero dependencies.** Plain TypeScript, plain CSS. Each splash brings its styles and takes them along.
 - **Framework-agnostic.** Works in vanilla JS, React, Vue, Svelte, Angular, or any plain `<script>` tag.
 - **Three-call API.** `show()`, `hide()`, `version`. Nothing to learn, nothing to configure.
 - **Fullscreen or scoped.** Overlay the whole page or any element you pass in, by selector or reference.
@@ -58,11 +58,13 @@ Flicker-free timing is opt-in: set [`showDelay` and `minDuration`](#anti-flicker
 npm install nanosplash
 ```
 
-Or drop it in from a CDN with no build step. This exposes a global `useNs`:
+Or drop it in from a CDN with no build step. This exposes a ready-made `window.ns` once the page has loaded:
 
 ```html
 <script src="https://unpkg.com/nanosplash/dist/iife/ns.iife.js"></script>
 ```
+
+Works in Chrome and Edge 125, Firefox 127, Safari 17.5, and later.
 
 ## Quick start
 
@@ -120,9 +122,11 @@ Configure once and every splash from that instance follows the same rules. The s
 const ns = useNs({ showDelay: 150, minDuration: 400 })
 ```
 
+These options need the npm package; the CDN script runs without them.
+
 ## Theming
 
-Nanosplash ships light and dark defaults that follow `prefers-color-scheme`, with a `data-theme="light|dark"` attribute on the root element as an override. All defaults are declared at zero specificity, so any rule of yours wins regardless of load order.
+Nanosplash ships light and dark defaults that follow `prefers-color-scheme`, with a `data-theme="light|dark"` attribute on the root element as an override. The defaults apply only where you set nothing, so any value of yours wins regardless of load order.
 
 ```css
 :root {
@@ -180,7 +184,7 @@ The aqua-to-mint look of the Nanosplash brand. Paste it into your stylesheet; it
 
 - The splash has `role="status"` and `aria-live="polite"`, so the label is announced when it appears or changes.
 - The host container gets `aria-busy="true"` while a splash is active and loses it on hide.
-- Under `prefers-reduced-motion: reduce`, fades and entrance animations are disabled and the spinner rotates slowly with a static arc.
+- Under `prefers-reduced-motion: reduce`, fades and movement are disabled, and the spinner moves six times slower.
 
 ## API at a glance
 
@@ -193,15 +197,15 @@ The aqua-to-mint look of the Nanosplash brand. Paste it into your stylesheet; it
 | `hide(id?)`                        | `void`                    | Hide the oldest splash, a specific id, or all with `'*'`.                   |
 | `version`                          | `string`                  | The installed Nanosplash version.                                           |
 
-`inside` accepts an `Element` or a CSS selector string. See the [full documentation](./docs.md) for every detail, including instance recycling, FIFO ordering, and host classes.
+`inside` accepts an `Element` or a CSS selector string. See the [full documentation](./docs.md) for every detail, including instance recycling, FIFO ordering, and busy containers.
 
 ## Module formats
 
-| Format | Entry                  | Use                                                   |
-| ------ | ---------------------- | ----------------------------------------------------- |
-| ESM    | `dist/es/ns.es.js`     | `import { useNs } from 'nanosplash'`                  |
-| CJS    | `dist/cjs/ns.cjs.js`   | `const { useNs } = require('nanosplash')`             |
-| IIFE   | `dist/iife/ns.iife.js` | `<script>` tag from unpkg or jsDelivr, global `useNs` |
+| Format | Entry                  | Use                                                |
+| ------ | ---------------------- | -------------------------------------------------- |
+| ESM    | `dist/es/ns.es.js`     | `import { useNs } from 'nanosplash'`               |
+| CJS    | `dist/cjs/ns.cjs.js`   | `const { useNs } = require('nanosplash')`          |
+| IIFE   | `dist/iife/ns.iife.js` | `<script>` tag from unpkg or jsDelivr, `window.ns` |
 
 Types ship in the package, so editors pick them up automatically.
 
