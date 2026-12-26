@@ -16,7 +16,7 @@ const templatePath = resolve(root, 'docs/index.template.html')
 const bundlePath = resolve(root, 'dist/docs/ns.iife.js')
 const outputPath = resolve(root, 'docs/index.html')
 
-const marker = '<script src="ns.iife.js"></script>'
+const marker = '<script src="../dist/docs/ns.iife.js"></script>'
 
 const versionMarker = '__VERSION__'
 

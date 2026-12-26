@@ -1,15 +1,14 @@
 <h1 align="center">Nanosplash</h1>
 
-<p align="center"><strong>The tiny loading screen for web artisans</strong></p>
+<p align="center">A loading screen in 1.3 kB, for a whole page or a single element.</p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/v/nanosplash?label=npm" alt="npm version"></a>
-  <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/dw/nanosplash" alt="npm downloads per week"></a>
-  <a href="https://bundlejs.com/?q=nanosplash"><img src="https://img.shields.io/bundlejs/size/nanosplash?label=gzipped" alt="bundle size, minified and gzipped"></a>
-  <a href="https://github.com/isakhauge/nanosplash/actions/workflows/ci.yml"><img src="https://github.com/isakhauge/nanosplash/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <a href="https://coveralls.io/github/isakhauge/nanosplash?branch=main"><img src="https://coveralls.io/repos/github/isakhauge/nanosplash/badge.svg?branch=main" alt="Coverage status"></a>
-  <a href="./types/global.d.ts"><img src="https://img.shields.io/badge/TypeScript-ready-3178c6?logo=typescript&logoColor=white" alt="TypeScript ready"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/isakhauge/nanosplash?color=green" alt="MIT license"></a>
+  <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/v/nanosplash?label=npm&style=flat-square&labelColor=171717&color=525252" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/dw/nanosplash?style=flat-square&labelColor=171717&color=525252" alt="npm downloads per week"></a>
+  <a href="https://bundlejs.com/?q=nanosplash"><img src="https://img.shields.io/bundlejs/size/nanosplash?label=gzipped&style=flat-square&labelColor=171717&color=525252" alt="bundle size, minified and gzipped"></a>
+  <a href="https://github.com/isakhauge/nanosplash/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/isakhauge/nanosplash/ci.yml?branch=main&label=CI&style=flat-square&labelColor=171717&color=525252" alt="CI status"></a>
+  <a href="https://coveralls.io/github/isakhauge/nanosplash?branch=main"><img src="https://img.shields.io/coverallsCoverage/github/isakhauge/nanosplash?branch=main&style=flat-square&labelColor=171717&color=525252" alt="Coverage status"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/isakhauge/nanosplash?style=flat-square&labelColor=171717&color=525252" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -24,17 +23,50 @@
   <a href="./CHANGELOG.md"><strong>Changelog</strong></a>
 </p>
 
+Nanosplash covers your page, or any element on it, while your code works. Then it gets out of the way.
+
 ## Why Nanosplash
 
-- **~1.3 kB gzipped.** Smaller than most icons. Nothing else to ship.
-- **Zero dependencies.** Plain TypeScript, plain CSS. Each splash brings its styles and takes them along.
-- **Framework-agnostic.** Works in vanilla JS, React, Vue, Svelte, Angular, or any plain `<script>` tag.
-- **Three-call API.** `show()`, `hide()`, `version`. Nothing to learn, nothing to configure.
-- **Fullscreen or scoped.** Overlay the whole page or any element you pass in, by selector or reference.
-- **Labeled async jobs.** Hand `show()` your promises. The label updates per step and the splash hides itself when done.
-- **Anti-flicker timing.** Optional `showDelay` and `minDuration` so fast requests never blink a spinner.
-- **Accessible and themeable.** `role="status"`, `aria-live`, reduced-motion support, automatic dark mode, and `--ns-*` CSS custom properties.
-- **ESM, CJS, and IIFE builds** with bundled TypeScript types.
+<p align="center">
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-size-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-size-light.svg" width="32%" alt="Size. It’s tiny. 1.3 kB gzipped. Your bundle won’t notice.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-dependencies-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-dependencies-light.svg" width="32%" alt="Dependencies. Safe by design. Zero dependencies. Nothing else gets installed.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-api-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-api-light.svg" width="32%" alt="API. Show. Hide. Two functions. You already know them.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-scope-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-scope-light.svg" width="32%" alt="Scope. Cover anything. Block the whole page, or just the part that’s loading.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-jobs-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-jobs-light.svg" width="32%" alt="Async work. Hides itself. Hand it your async work. It labels each step, then leaves.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-timing-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-timing-light.svg" width="32%" alt="Timing. No flicker. Fast work shows no spinner. One setting turns it on.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-theming-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-theming-light.svg" width="32%" alt="Styling. Looks like yours. Dark mode is built in. CSS variables do the rest.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-accessibility-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-accessibility-light.svg" width="32%" alt="Accessibility. Built for everyone. Screen readers announce it. It respects reduced motion.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-compatibility-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-compatibility-light.svg" width="32%" alt="Compatibility. Fits any stack. Any framework, or none at all. TypeScript types included.">
+  </picture>
+</p>
+
+Works with React, Vue, Svelte, Angular and plain JavaScript.
 
 ## Install
 
@@ -128,7 +160,7 @@ Nanosplash ships light and dark defaults that follow `prefers-color-scheme`, wit
 
 | Property            | Default                         | Controls                              |
 | ------------------- | ------------------------------- | ------------------------------------- |
-| `--ns-color`        | `DarkSlateGray`                 | Spinner and text color                |
+| `--ns-color`        | `#0a0a0a`, dark mode `#fafafa`  | Spinner and text color                |
 | `--ns-size`         | `20px`                          | Base size; the spinner scales from it |
 | `--ns-font`         | `'Inter', 'Helvetica', 'Arial'` | Label font stack                      |
 | `--ns-weight`       | `400`                           | Label font weight                     |

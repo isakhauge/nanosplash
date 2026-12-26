@@ -2,7 +2,7 @@
   "name": "nanosplash",
   "version": "5.0.0",
   "private": false,
-  "description": "The tiny loading screen for web artisans",
+  "description": "A tiny loading screen for a whole page or a single element",
   "keywords": [
     "cdn",
     "es",
