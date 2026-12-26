@@ -1,6 +1,6 @@
 {
   "name": "nanosplash",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "private": false,
   "description": "A tiny loading screen for a whole page or a single element",
   "keywords": [
