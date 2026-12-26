@@ -2,7 +2,7 @@
 
 All notable changes to Nanosplash are documented here.
 
-## [Unreleased]
+## [5.0.1] — 2026-12-26
 
 ### Changed
 
