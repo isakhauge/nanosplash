@@ -66,15 +66,7 @@ Nanosplash covers your page, or any element on it, while your code works. Then i
   </picture>
 </p>
 
-- **~1.3 kB gzipped.** Smaller than most icons. Nothing else to ship.
-- **Zero dependencies.** Plain TypeScript, plain CSS. Each splash brings its styles and takes them along.
-- **Framework-agnostic.** Works in vanilla JS, React, Vue, Svelte, Angular, or any plain `<script>` tag.
-- **Two-function API.** `show()` and `hide()`. Nothing to learn, nothing to configure.
-- **Fullscreen or scoped.** Overlay the whole page or any element you pass in, by selector or reference.
-- **Labeled async jobs.** Hand `show()` your promises. The label updates per step and the splash hides itself when done.
-- **Anti-flicker timing.** Optional [`showDelay` and `minDuration`](#anti-flicker-timing) so fast requests never blink a spinner.
-- **Accessible and themeable.** `role="status"`, `aria-live`, reduced-motion support, automatic dark mode, and `--ns-*` CSS custom properties.
-- **ESM, CJS, and IIFE builds** with bundled TypeScript types.
+Works with React, Vue, Svelte, Angular and plain JavaScript.
 
 ## Install
 
