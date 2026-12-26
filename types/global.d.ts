@@ -9,7 +9,7 @@ declare global {
 /**
  * # Nanosplash
  *
- * **The tiny loading screen for web artisans**
+ * **A tiny loading screen for a whole page or a single element**
  *
  * Create the Nanosplash API. `useNs` is the sole entry point; each
  * splash brings its own styles.

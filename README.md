@@ -1,20 +1,14 @@
-<h1 align="center">
-  <picture>
-    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/wordmark-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/wordmark-light.svg" width="100%" alt="Nanosplash: The art of the wait">
-  </picture>
-</h1>
+<h1 align="center">Nanosplash</h1>
 
-<p align="center"><strong>The tiny loading screen for web artisans</strong></p>
+<p align="center">A loading screen in 1.3 kB, for a whole page or a single element.</p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/v/nanosplash?label=npm" alt="npm version"></a>
-  <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/dw/nanosplash" alt="npm downloads per week"></a>
-  <a href="https://bundlejs.com/?q=nanosplash"><img src="https://img.shields.io/bundlejs/size/nanosplash?label=gzipped" alt="bundle size, minified and gzipped"></a>
-  <a href="https://github.com/isakhauge/nanosplash/actions/workflows/ci.yml"><img src="https://github.com/isakhauge/nanosplash/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <a href="https://coveralls.io/github/isakhauge/nanosplash?branch=main"><img src="https://coveralls.io/repos/github/isakhauge/nanosplash/badge.svg?branch=main" alt="Coverage status"></a>
-  <a href="./types/global.d.ts"><img src="https://img.shields.io/badge/TypeScript-ready-3178c6?logo=typescript&logoColor=white" alt="TypeScript ready"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/isakhauge/nanosplash?color=green" alt="MIT license"></a>
+  <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/v/nanosplash?label=npm&style=flat-square&labelColor=171717&color=525252" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/dw/nanosplash?style=flat-square&labelColor=171717&color=525252" alt="npm downloads per week"></a>
+  <a href="https://bundlejs.com/?q=nanosplash"><img src="https://img.shields.io/bundlejs/size/nanosplash?label=gzipped&style=flat-square&labelColor=171717&color=525252" alt="bundle size, minified and gzipped"></a>
+  <a href="https://github.com/isakhauge/nanosplash/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/isakhauge/nanosplash/ci.yml?branch=main&label=CI&style=flat-square&labelColor=171717&color=525252" alt="CI status"></a>
+  <a href="https://coveralls.io/github/isakhauge/nanosplash?branch=main"><img src="https://img.shields.io/coverallsCoverage/github/isakhauge/nanosplash?branch=main&style=flat-square&labelColor=171717&color=525252" alt="Coverage status"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/isakhauge/nanosplash?style=flat-square&labelColor=171717&color=525252" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -29,16 +23,7 @@
   <a href="./CHANGELOG.md"><strong>Changelog</strong></a>
 </p>
 
-Waiting is part of every app. Nanosplash makes it a calm, crafted moment: a soft overlay, a clear label, and nothing that blinks or jumps.
-
-<p align="center">
-  <picture>
-    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/features-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/features-light.svg" width="100%" alt="No flicker. Just flow. Fast work shows nothing. Slow work never flashes. Every step, named. Hand over your promises. The label follows along. Barely there. 1.3 kB gzipped. Zero dependencies. Any space. Any size. The whole page, or a single card.">
-  </picture>
-</p>
-
-Flicker-free timing is opt-in: set [`showDelay` and `minDuration`](#anti-flicker-timing) once.
+Nanosplash covers your page, or any element on it, while your code works. Then it gets out of the way.
 
 ## Why Nanosplash
 
@@ -48,7 +33,7 @@ Flicker-free timing is opt-in: set [`showDelay` and `minDuration`](#anti-flicker
 - **Three-call API.** `show()`, `hide()`, `version`. Nothing to learn, nothing to configure.
 - **Fullscreen or scoped.** Overlay the whole page or any element you pass in, by selector or reference.
 - **Labeled async jobs.** Hand `show()` your promises. The label updates per step and the splash hides itself when done.
-- **Anti-flicker timing.** Optional `showDelay` and `minDuration` so fast requests never blink a spinner.
+- **Anti-flicker timing.** Optional [`showDelay` and `minDuration`](#anti-flicker-timing) so fast requests never blink a spinner.
 - **Accessible and themeable.** `role="status"`, `aria-live`, reduced-motion support, automatic dark mode, and `--ns-*` CSS custom properties.
 - **ESM, CJS, and IIFE builds** with bundled TypeScript types.
 
@@ -152,33 +137,6 @@ Nanosplash ships light and dark defaults that follow `prefers-color-scheme`, wit
 | `--ns-blur`         | `blur(5px)`                     | Backdrop blur                         |
 | `--ns-shadow-color` | `rgba(0, 0, 0, 0.25)`           | Text and spinner shadow               |
 | `--ns-z-index`      | `9999999999`                    | Overlay z-index                       |
-
-### The liquid theme
-
-The aqua-to-mint look of the Nanosplash brand. Paste it into your stylesheet; it follows light and dark mode like the defaults do.
-
-```css
-:root {
-  --ns-color: #0b6474;
-  --ns-bg: rgba(240, 251, 249, 0.78);
-  --ns-blur: blur(12px);
-  --ns-shadow-color: rgba(17, 135, 160, 0.25);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --ns-color: #8fe6d6;
-    --ns-bg: rgba(6, 24, 29, 0.72);
-    --ns-shadow-color: rgba(63, 191, 208, 0.5);
-  }
-}
-
-:root[data-theme='dark'] {
-  --ns-color: #8fe6d6;
-  --ns-bg: rgba(6, 24, 29, 0.72);
-  --ns-shadow-color: rgba(63, 191, 208, 0.5);
-}
-```
 
 ## Accessibility
 
