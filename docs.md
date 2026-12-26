@@ -284,7 +284,7 @@ Nanosplash never sets a `--ns-*` property itself. The defaults apply only where 
 
 ```css
 :root {
-  --ns-color: tomato; /* spinner + text color (default: DarkSlateGray, dark: #fafafa) */
+  --ns-color: tomato; /* spinner + text color (default: #0a0a0a, dark: #fafafa) */
   --ns-size: 24px; /* base size; spinner scales from it (default: 20px) */
   --ns-font: 'Inter', 'Helvetica'; /* text font stack */
   --ns-weight: 500; /* text font weight (default: 400) */

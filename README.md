@@ -144,7 +144,7 @@ Nanosplash ships light and dark defaults that follow `prefers-color-scheme`, wit
 
 | Property            | Default                         | Controls                              |
 | ------------------- | ------------------------------- | ------------------------------------- |
-| `--ns-color`        | `DarkSlateGray`                 | Spinner and text color                |
+| `--ns-color`        | `#0a0a0a`, dark mode `#fafafa`  | Spinner and text color                |
 | `--ns-size`         | `20px`                          | Base size; the spinner scales from it |
 | `--ns-font`         | `'Inter', 'Helvetica', 'Arial'` | Label font stack                      |
 | `--ns-weight`       | `400`                           | Label font weight                     |

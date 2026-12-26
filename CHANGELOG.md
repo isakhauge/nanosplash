@@ -2,6 +2,12 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- **The default text and spinner color in light mode is now neutral black, `#0a0a0a`.** It was `DarkSlateGray`, which has a green tint. Dark mode is unchanged. To keep the old color, set `--ns-color: DarkSlateGray`.
+
 ## [5.0.0] — 2026-12-19
 
 Half the size: the CDN file is 1.3 kB gzipped instead of 2.7 kB, and the npm bundles shrink as much. The API, the `--ns-*` properties, the timing options and the accessibility attributes are unchanged. ([#80](https://github.com/isakhauge/nanosplash/issues/80))
