@@ -27,10 +27,49 @@ Nanosplash covers your page, or any element on it, while your code works. Then i
 
 ## Why Nanosplash
 
+<p align="center">
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-size-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-size-light.svg" width="32%" alt="Size. It’s tiny. 1.3 kB gzipped. Your bundle won’t notice.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-dependencies-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-dependencies-light.svg" width="32%" alt="Dependencies. Safe by design. Zero dependencies. No other packages to trust.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-api-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-api-light.svg" width="32%" alt="API. Show. Hide. Two functions. Nothing else to learn.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-scope-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-scope-light.svg" width="32%" alt="Scope. Cover anything. The whole page, or a single element.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-jobs-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-jobs-light.svg" width="32%" alt="Async work. Name each step. Pass in your async work. The label keeps up.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-timing-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-timing-light.svg" width="32%" alt="Timing. No flashing. Set a delay once. Fast work shows nothing.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-theming-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-theming-light.svg" width="32%" alt="Styling. Themeable. Light and dark are built in. CSS variables do the rest.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-accessibility-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-accessibility-light.svg" width="32%" alt="Accessibility. Heard, too. Screen readers announce it. Reduced motion slows it down.">
+  </picture>
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-compatibility-dark.svg" media="(prefers-color-scheme: dark)">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-compatibility-light.svg" width="32%" alt="Compatibility. Fits any stack. Any framework, or none at all. TypeScript types included.">
+  </picture>
+</p>
+
 - **~1.3 kB gzipped.** Smaller than most icons. Nothing else to ship.
 - **Zero dependencies.** Plain TypeScript, plain CSS. Each splash brings its styles and takes them along.
 - **Framework-agnostic.** Works in vanilla JS, React, Vue, Svelte, Angular, or any plain `<script>` tag.
-- **Three-call API.** `show()`, `hide()`, `version`. Nothing to learn, nothing to configure.
+- **Two-function API.** `show()` and `hide()`. Nothing to learn, nothing to configure.
 - **Fullscreen or scoped.** Overlay the whole page or any element you pass in, by selector or reference.
 - **Labeled async jobs.** Hand `show()` your promises. The label updates per step and the splash hides itself when done.
 - **Anti-flicker timing.** Optional [`showDelay` and `minDuration`](#anti-flicker-timing) so fast requests never blink a spinner.
