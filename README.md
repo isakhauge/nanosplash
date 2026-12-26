@@ -34,31 +34,31 @@ Nanosplash covers your page, or any element on it, while your code works. Then i
   </picture>
   <picture>
     <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-dependencies-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-dependencies-light.svg" width="32%" alt="Dependencies. Safe by design. Zero dependencies. No other packages to trust.">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-dependencies-light.svg" width="32%" alt="Dependencies. Safe by design. Zero dependencies. Nothing else gets installed.">
   </picture>
   <picture>
     <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-api-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-api-light.svg" width="32%" alt="API. Show. Hide. Two functions. Nothing else to learn.">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-api-light.svg" width="32%" alt="API. Show. Hide. Two functions. You already know them.">
   </picture>
   <picture>
     <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-scope-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-scope-light.svg" width="32%" alt="Scope. Cover anything. The whole page, or a single element.">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-scope-light.svg" width="32%" alt="Scope. Cover anything. Block the whole page, or just the part that’s loading.">
   </picture>
   <picture>
     <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-jobs-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-jobs-light.svg" width="32%" alt="Async work. Name each step. Pass in your async work. The label keeps up.">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-jobs-light.svg" width="32%" alt="Async work. Hides itself. Hand it your async work. It labels each step, then leaves.">
   </picture>
   <picture>
     <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-timing-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-timing-light.svg" width="32%" alt="Timing. No flashing. Set a delay once. Fast work shows nothing.">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-timing-light.svg" width="32%" alt="Timing. No flicker. Fast work shows no spinner. One setting turns it on.">
   </picture>
   <picture>
     <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-theming-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-theming-light.svg" width="32%" alt="Styling. Themeable. Light and dark are built in. CSS variables do the rest.">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-theming-light.svg" width="32%" alt="Styling. Looks like yours. Dark mode is built in. CSS variables do the rest.">
   </picture>
   <picture>
     <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-accessibility-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-accessibility-light.svg" width="32%" alt="Accessibility. Heard, too. Screen readers announce it. Reduced motion slows it down.">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-accessibility-light.svg" width="32%" alt="Accessibility. Built for everyone. Screen readers announce it. It respects reduced motion.">
   </picture>
   <picture>
     <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-compatibility-dark.svg" media="(prefers-color-scheme: dark)">
