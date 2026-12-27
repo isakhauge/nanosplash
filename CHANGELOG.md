@@ -2,6 +2,14 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [5.0.4] — 2026-12-27
+
+Only the README and the docs page changed. The code is the same as in 5.0.3.
+
+### Changed
+
+- **New logo:** it replaces the plain-text title in the README, and its symbol is the new icon of the docs page and stands in the top bar there.
+
 ## [5.0.3] — 2026-12-27
 
 `require('nanosplash')` now works in Node. The code in the bundles is the same as in 5.0.2, apart from the version.

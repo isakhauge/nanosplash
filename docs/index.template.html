@@ -8,10 +8,13 @@
       name="description"
       content="A tiny loading screen for a whole page or a single element."
     />
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M12 3a9 9 0 1 1-9 9'/%3E%3C/svg%3E"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22 role=%22img%22 aria-label=%22Nanosplash%22%3E%3Cstyle%3Eg{stroke:%230a0a0a}@media(prefers-color-scheme:dark){g{stroke:%23fafafa}}%3C/style%3E%3Cg fill=%22none%22 stroke-width=%223%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226.5%22 stroke-opacity=%220.25%22/%3E%3Cpath d=%22M3.72 3.108A6.5 6.5 0 0 1 12.892 12.28%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E%0A"
     />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <script>
       /* Before the first paint, so a stored theme never flashes */
       try {
@@ -167,8 +170,18 @@
         color: var(--fg);
       }
       .bar .name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         margin-right: auto;
         font-weight: 600;
+      }
+      .bar .name svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 18;
       }
 
       /* ---------- Hero ---------- */
@@ -485,7 +498,16 @@
   <body>
     <div class="wrap">
       <nav class="bar" aria-label="Main">
-        <span class="name">Nanosplash</span>
+        <span class="name">
+          <svg viewBox="0 0 88 88" aria-hidden="true">
+            <circle cx="44" cy="44" r="35" stroke-opacity="0.18" />
+            <path
+              d="M20.952 17.66A35 35 0 0 1 70.34 67.048"
+              stroke-linecap="round"
+            />
+          </svg>
+          Nanosplash
+        </span>
         <a href="https://github.com/isakhauge/nanosplash/blob/main/docs.md"
           >Docs</a
         >
