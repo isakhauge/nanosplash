@@ -1,9 +1,11 @@
-<h1 align="center">
+<h3 align="center">
+  <br><br>
   <picture>
     <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/nanosplash-logo-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/nanosplash-logo-light.svg" width="360" alt="Nanosplash">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/nanosplash-logo-light.svg" width="160" alt="Nanosplash">
   </picture>
-</h1>
+  <br><br>
+</h3>
 
 <p align="center">A loading screen in 1.3 kB, for a whole page or a single element.</p>
 
