@@ -1,5 +1,5 @@
-import type { ElementRef } from '../dom'
-import type { int } from '../semantic/number'
+import type { ElementRef } from '../dom.ts'
+import type { int } from '../semantic/number.ts'
 
 /**
  * # Options

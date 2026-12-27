@@ -25,3 +25,27 @@ jobs:
     uses: ./.github/workflows/bun-lint.reusable.yml
     with:
       working-directory: .
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Use the package by import, require, CDN file and TypeScript
+        run: bun run test:package

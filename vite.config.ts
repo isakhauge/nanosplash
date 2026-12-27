@@ -16,6 +16,19 @@ export default defineConfig({
       transform: (code, id) =>
         id.includes('/ns.css') ? compactCss(code) : undefined,
     },
+    {
+      // The package is "type": "module", so without this file next to it,
+      // Node reads the CommonJS bundle as an ES module
+      name: 'mark-commonjs',
+      generateBundle(options) {
+        if (options.format === 'cjs')
+          this.emitFile({
+            type: 'asset',
+            fileName: 'package.json',
+            source: '{ "type": "commonjs" }\n',
+          })
+      },
+    },
   ],
   fmt: {
     semi: false,

@@ -2,6 +2,17 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [5.0.3] — 2026-12-27
+
+`require('nanosplash')` now works in Node. The code in the bundles is the same as in 5.0.2, apart from the version.
+
+**Who is affected:** everyone who loads the package with `require()` in Node, or bundles such a call with esbuild or webpack, and TypeScript projects with `"moduleResolution": "node16"` or `"nodenext"`. If you use `import` without those TypeScript settings, or the CDN script, nothing changes for you.
+
+### Fixed
+
+- **`require('nanosplash')` failed in Node, and `useNs` was missing.** The package is `"type": "module"`, so Node read the CommonJS file as an ES module. It threw `exports is not defined in ES module scope`, or `ERR_REQUIRE_ESM` in older versions of Node; in `node -e` it gave an empty object. Bundles made with esbuild or webpack got no `useNs` either. A `package.json` in `dist/cjs` now marks the file as CommonJS. Its path is the same as before.
+- **Types with `node16` and `nodenext`:** the container argument and the splash id were silently `any`. They are now checked, so TypeScript may report mistakes that it missed before. CommonJS files get their own declarations, which need TypeScript 5.3 or later.
+
 ## [5.0.2] — 2026-12-27
 
 Only the README changed. The code is the same as in 5.0.1.

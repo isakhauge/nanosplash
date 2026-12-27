@@ -1,6 +1,6 @@
 {
   "name": "nanosplash",
-  "version": "5.0.2",
+  "version": "5.0.3",
   "private": false,
   "description": "A tiny loading screen for a whole page or a single element",
   "keywords": [
@@ -46,9 +46,14 @@
   "jsdelivr": "./dist/iife/ns.iife.js",
   "exports": {
     ".": {
-      "types": "./types/global.d.ts",
-      "import": "./dist/es/ns.es.js",
-      "require": "./dist/cjs/ns.cjs.js",
+      "import": {
+        "types": "./types/global.d.ts",
+        "default": "./dist/es/ns.es.js"
+      },
+      "require": {
+        "types": "./types/global.d.cts",
+        "default": "./dist/cjs/ns.cjs.js"
+      },
       "default": "./dist/es/ns.es.js"
     }
   },
@@ -64,6 +69,7 @@
     "lint": "vp lint",
     "format": "vp fmt",
     "test": "vp test --coverage",
+    "test:package": "bun ./tests/package/run.ts",
     "check": "vp check"
   },
   "devDependencies": {
