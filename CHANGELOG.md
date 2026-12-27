@@ -2,6 +2,14 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [5.0.2] — 2026-12-27
+
+Only the README changed. The code is the same as in 5.0.1.
+
+### Changed
+
+- **README:** the feature cards stand one to a row on a phone and two to a row on a big screen, and the badges are in color again.
+
 ## [5.0.1] — 2026-12-26
 
 ### Changed
