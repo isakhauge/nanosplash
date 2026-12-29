@@ -49,3 +49,6 @@ jobs:
 
       - name: Use the package by import, require, CDN file and TypeScript
         run: bun run test:package
+
+      - name: Read the splash's colors in Chrome, in light and dark mode
+        run: bun run test:browser

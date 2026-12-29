@@ -70,6 +70,7 @@
     "format": "vp fmt",
     "test": "vp test --coverage",
     "test:package": "bun ./tests/package/run.ts",
+    "test:browser": "bun ./tests/browser/run.ts",
     "check": "vp check"
   },
   "devDependencies": {

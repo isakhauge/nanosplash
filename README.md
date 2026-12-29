@@ -150,7 +150,7 @@ These options need the npm package; the CDN script runs without them.
 
 ## Theming
 
-Nanosplash ships light and dark defaults that follow `prefers-color-scheme`, with a `data-theme="light|dark"` attribute on the root element as an override. The defaults apply only where you set nothing, so any value of yours wins regardless of load order.
+Nanosplash ships light and dark defaults that follow the system setting. It also works with Tailwind's `dark` class: a `dark` or `light` class on any parent element picks the defaults, and `data-theme="light|dark"` on the root element wins over both. The defaults apply only where you set nothing, so any value of yours wins regardless of load order.
 
 ```css
 :root {
@@ -176,6 +176,18 @@ Nanosplash ships light and dark defaults that follow `prefers-color-scheme`, wit
 | `--ns-blur`         | `blur(5px)`                     | Backdrop blur                         |
 | `--ns-shadow-color` | `rgba(0, 0, 0, 0.25)`           | Text and spinner shadow               |
 | `--ns-z-index`      | `9999999999`                    | Overlay z-index                       |
+
+### Apps that only add and remove `dark`
+
+Many Tailwind apps set no class in light mode, as in the example in Tailwind's docs. The splash then follows the system, so it can be dark on a light page. Add this line to your CSS, outside any `@layer`:
+
+```css
+html .ns {
+  color-scheme: light;
+}
+```
+
+The splash is now light unless the page says dark, and no longer follows the system. You do not need the line if your app sets `light` or `dark`, as the shadcn/ui theme code for Vite does.
 
 ## Accessibility
 

@@ -34,11 +34,17 @@ body > .ns {
   color-scheme: light dark;
 }
 
-:root[data-theme='light'] .ns {
+/*
+ * data-theme on the root wins over the classes by specificity. The dark rule
+ * comes last, so inside both classes dark wins, as in Tailwind.
+ */
+:root[data-theme='light'] .ns,
+.light .ns {
   color-scheme: light;
 }
 
-:root[data-theme='dark'] .ns {
+:root[data-theme='dark'] .ns,
+.dark .ns {
   color-scheme: dark;
 }
 
