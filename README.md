@@ -10,13 +10,13 @@
 <p align="center">A loading screen in 1.3 kB, for a whole page or a single element.</p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/v/nanosplash?label=npm" alt="npm version"></a>
-  <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/dw/nanosplash" alt="npm downloads per week"></a>
-  <a href="https://bundlejs.com/?q=nanosplash"><img src="https://img.shields.io/bundlejs/size/nanosplash?label=gzipped" alt="bundle size, minified and gzipped"></a>
-  <a href="https://github.com/isakhauge/nanosplash/actions/workflows/ci.yml"><img src="https://github.com/isakhauge/nanosplash/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <a href="https://coveralls.io/github/isakhauge/nanosplash?branch=main"><img src="https://coveralls.io/repos/github/isakhauge/nanosplash/badge.svg?branch=main" alt="Coverage status"></a>
-  <a href="./types/global.d.ts"><img src="https://img.shields.io/badge/TypeScript-ready-3178c6?logo=typescript&logoColor=white" alt="TypeScript ready"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/isakhauge/nanosplash?color=green" alt="MIT license"></a>
+  <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/v/nanosplash?style=plastic&label=npm" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/dw/nanosplash?style=plastic&label=downloads" alt="npm downloads per week"></a>
+  <a href="https://bundlejs.com/?q=nanosplash"><img src="https://img.shields.io/bundlejs/size/nanosplash?style=plastic&label=gzipped" alt="bundle size, minified and gzipped"></a>
+  <a href="https://github.com/isakhauge/nanosplash/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/isakhauge/nanosplash/ci.yml?style=plastic&branch=main&label=CI" alt="CI status"></a>
+  <a href="https://coveralls.io/github/isakhauge/nanosplash?branch=main"><img src="https://img.shields.io/coverallsCoverage/github/isakhauge/nanosplash?style=plastic&branch=main" alt="Coverage status"></a>
+  <a href="./types/global.d.ts"><img src="https://img.shields.io/badge/TypeScript-ready-3178c6?style=plastic&logo=typescript&logoColor=white" alt="TypeScript ready"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/isakhauge/nanosplash?style=plastic&color=green" alt="MIT license"></a>
 </p>
 
 <p align="center">
