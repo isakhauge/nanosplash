@@ -306,4 +306,25 @@ Nanosplash never sets a `--ns-*` property itself. The defaults apply only where 
 }
 ```
 
-The light and dark defaults follow `prefers-color-scheme`. Set `data-theme="light"` or `data-theme="dark"` on the root element to choose one yourself.
+#### Light and dark
+
+The page chooses the light or the dark defaults. The first of these that applies wins:
+
+1. `data-theme="light"` or `data-theme="dark"` on the root element.
+2. A `dark` class on any parent element of the splash.
+3. A `light` class on any parent element of the splash.
+4. The system setting, `prefers-color-scheme`.
+
+This works with Tailwind's `dark` class. A `light` element inside a `dark` one stays dark, as Tailwind's `dark:` styles do there.
+
+Many Tailwind apps only add and remove `dark`, and set no class in light mode. The splash cannot tell such a page from one without a theme, so it follows the system and can be dark on a light page. Add this line to your CSS:
+
+```css
+html .ns {
+  color-scheme: light;
+}
+```
+
+It replaces the system setting in step 4 with light: the splash is light unless the page says dark, and no longer follows the system. It works before or after the splash's own style, but not inside an `@layer`, because styles outside layers win over it.
+
+You do not need the line if your app always sets `light` or `dark`, as the shadcn/ui theme code for Vite does, or if its theme only follows the system.

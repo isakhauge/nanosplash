@@ -2,6 +2,14 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [Unreleased]
+
+### Added
+
+- **The splash works with Tailwind's `dark` class.** A `dark` or `light` class on any parent element now picks the dark or light defaults, whatever the system setting is. `data-theme` on the root element and your own `--ns-*` values still win. Inside both classes, dark wins, as in Tailwind.
+
+**Who is affected:** pages with a `dark` or `light` class on a parent of the splash. Without one, nothing changes. If your app only adds and removes `dark`, its light mode has no class, and the splash still follows the system there. Add [one line of CSS](./README.md#apps-that-only-add-and-remove-dark) to make it light.
+
 ## [5.0.5] — 2026-12-29
 
 Only the README changed. The code is the same as in 5.0.4.
