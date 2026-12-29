@@ -2,6 +2,14 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [5.0.5] — 2026-12-29
+
+Only the README changed. The code is the same as in 5.0.4.
+
+### Changed
+
+- **README:** all badges at the top now have the same round style.
+
 ## [5.0.4] — 2026-12-27
 
 Only the README and the docs page changed. The code is the same as in 5.0.3.
