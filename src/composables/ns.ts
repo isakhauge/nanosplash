@@ -28,7 +28,7 @@ interface Splash extends HTMLElement {
 const MARKUP =
   '<div role=status aria-live=polite class=ns><style>' +
   css +
-  '</style><i><svg aria-hidden=true viewBox="-5 -5 10 10"><circle r=4 stroke-dasharray=0 /><circle r=4 stroke=currentColor></svg></i><div></div></div>'
+  '</style><i><svg aria-hidden=true viewBox="-5.5 -5.5 11 11"><circle r=4 stroke-dasharray=0 /><circle r=4 stroke=currentColor></svg></i><div></div></div>'
 
 let lastId = 0
 
