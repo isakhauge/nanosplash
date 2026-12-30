@@ -522,7 +522,7 @@
 
       <main>
         <header class="hero">
-          <h1>A loading screen in 1.3&nbsp;kB</h1>
+          <h1>A loading screen in 1.4&nbsp;kB</h1>
           <p class="lead">
             Nanosplash covers a page, or any element on it, while your code
             works. Then it gets out of the way. No dependencies, no stylesheet
@@ -693,6 +693,7 @@ ns.hide(id)</code></pre>
             </div>
             <div class="fields">
               <label>Text <input type="color" id="f-color" /></label>
+              <label>Ring <input type="color" id="f-ring" /></label>
               <label>Background <input type="color" id="f-bg" /></label>
               <label
                 >Opacity <input type="range" id="f-alpha" min="0" max="100"
@@ -967,21 +968,27 @@ const ns = useNs()</code></pre>
 
         /* ---------- Style ---------- */
         var presets = {
-          light: ['#0a0a0a', '#ffffff', 90, 20, 400, 5],
-          dark: ['#fafafa', '#0a0a0a', 85, 20, 400, 5],
+          light: ['#0a0a0a', '#ffffff', 90, 20, 400, 5, '#d3d3d3'],
+          dark: ['#fafafa', '#0a0a0a', 85, 20, 400, 5, '#353535'],
           frosted: frostedFor(isDark()),
-          large: ['#0a0a0a', '#ffffff', 95, 34, 600, 0],
+          large: ['#0a0a0a', '#ffffff', 95, 34, 600, 0, '#d3d3d3'],
         }
         function frostedFor(dark) {
           return dark
-            ? ['#fafafa', '#0a0a0a', 40, 20, 500, 12]
-            : ['#0a0a0a', '#ffffff', 40, 20, 500, 12]
+            ? ['#fafafa', '#0a0a0a', 40, 20, 500, 12, '#353535']
+            : ['#0a0a0a', '#ffffff', 40, 20, 500, 12, '#d3d3d3']
         }
-        var fields = ['color', 'bg', 'alpha', 'size', 'weight', 'blur'].map(
-          function (name) {
-            return $('f-' + name)
-          },
-        )
+        var fields = [
+          'color',
+          'bg',
+          'alpha',
+          'size',
+          'weight',
+          'blur',
+          'ring',
+        ].map(function (name) {
+          return $('f-' + name)
+        })
         function applyStyle() {
           var v = fields.map(function (f) {
             return f.value
@@ -991,6 +998,7 @@ const ns = useNs()</code></pre>
             .padStart(2, '0')
           var values = {
             '--ns-color': v[0],
+            '--ns-ring-color': v[6],
             '--ns-bg': v[1] + alpha,
             '--ns-size': v[3] + 'px',
             '--ns-weight': v[4],

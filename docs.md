@@ -224,7 +224,7 @@ ns.show('Step 1…', '#panel')
 ns.show('Step 2…', '#panel') // Updates the text; does not create a second spinner
 ```
 
-A new label is written at once, then the spinner and label rise into place together while fading in (300 ms). The spinner element is kept, so its arc animation continues without restarting. This is what a sequence of labeled jobs looks like between steps. Several quick changes always end on the latest label. An unchanged label does not re-animate, the change is not subject to `showDelay`, and under `prefers-reduced-motion: reduce` (or where the Web Animations API is unavailable) the swap is instant.
+A new label is written at once, then the spinner and label rise into place together while fading in (300 ms). The spinner element is kept, so it keeps turning without restarting. This is what a sequence of labeled jobs looks like between steps. Several quick changes always end on the latest label. An unchanged label does not re-animate, the change is not subject to `showDelay`, and under `prefers-reduced-motion: reduce` (or where the Web Animations API is unavailable) the swap is instant.
 
 ### FIFO Queue
 
@@ -276,7 +276,7 @@ Every Nanosplash element is announced politely to assistive technology:
 - The splash element has `role="status"` and `aria-live="polite"`, so the text label is read aloud when it appears or changes.
 - The spinner SVG is `aria-hidden="true"`.
 - The host container gets `aria-busy="true"` while a splash is active, removed on hide.
-- Under `prefers-reduced-motion: reduce`, fades and movement are disabled, and the spinner's arc grows, shrinks and travels six times slower.
+- Under `prefers-reduced-motion: reduce`, fades and movement are disabled, and the spinner moves far slower: one turn takes 12 seconds instead of one, and the arc grows and shrinks ten times slower.
 
 ### Theming
 
@@ -285,6 +285,7 @@ Nanosplash never sets a `--ns-*` property itself. The defaults apply only where 
 ```css
 :root {
   --ns-color: tomato; /* spinner + text color (default: #0a0a0a, dark: #fafafa) */
+  --ns-ring-color: gold; /* ring behind the arc (default: 18% of --ns-color) */
   --ns-size: 24px; /* base size; spinner scales from it (default: 20px) */
   --ns-font: 'Inter', 'Helvetica'; /* text font stack */
   --ns-weight: 500; /* text font weight (default: 400) */
@@ -305,6 +306,24 @@ Nanosplash never sets a `--ns-*` property itself. The defaults apply only where 
   --ns-bg: rgba(0, 0, 0, 0.6);
 }
 ```
+
+#### The ring
+
+The spinner is an arc on a ring. The arc has the color of the text, `--ns-color`. The ring is 18% of that color, until you set `--ns-ring-color`. Your color is used as written, so a solid color comes out solid, and the arc does not change.
+
+```css
+/* Another color, in light and in dark */
+:root {
+  --ns-ring-color: light-dark(gold, saddlebrown);
+}
+
+/* No ring */
+#dashboard {
+  --ns-ring-color: transparent;
+}
+```
+
+`light-dark()` picks the side the splash itself uses, see below.
 
 #### Light and dark
 

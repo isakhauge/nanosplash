@@ -2,6 +2,22 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [Unreleased]
+
+### Added
+
+- **`--ns-ring-color` sets the color of the ring by itself.** The default is 18% of `--ns-color`. Your color is used as written, and `transparent` removes the ring. See the [theming section](./docs.md#the-ring).
+
+### Changed
+
+- **The spinner now looks like the logo.** An arc turns on a full, light ring. The arc is thicker than before: 3.6 px instead of 2.8 px at the normal size. To get rid of the ring, set `--ns-ring-color: transparent`.
+- **It moves more smoothly.** The old arc jumped between two speeds, twice in every loop. The new one makes one even turn a second, and grows and shrinks softly. It also keeps turning in Chrome while the page is busy; only its length stands still then.
+- **Reduced motion:** one turn takes 12 seconds.
+- **Size:** the npm bundles are 1.4 kB gzipped, about 70 bytes more than before.
+- **README:** the logo moves like the spinner. With reduced motion it stands still.
+
+**Who is affected:** everyone sees the new spinner. If your own CSS selects `.ns svg`, check it: the `svg` now stands inside an `i` element, which does the turning.
+
 ## [5.1.0] — 2026-12-29
 
 ### Added

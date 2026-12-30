@@ -1,7 +1,7 @@
 /// <reference types="node" />
 /**
  * Show a splash in a real browser, with the system set to light and to dark,
- * and read the colors it gets. jsdom does not know light-dark(). Uses the
+ * and read its colors and its motion. jsdom does not know light-dark(). Uses the
  * Chrome that is installed; set CHROME to use another Chromium browser.
  *
  * Run after a build, via: bun run test:browser
