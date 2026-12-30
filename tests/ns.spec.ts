@@ -9,8 +9,8 @@ import {
 } from 'vite-plus/test'
 import { useNs } from '@/composables/ns'
 
-// The label is the only div in a splash, and the spinner the only svg
-const Selectors = { ns: '.ns', nsText: '.ns div', nsSpinner: '.ns svg' }
+// The label is the only div in a splash, and the spinner the only i
+const Selectors = { ns: '.ns', nsText: '.ns div', nsSpinner: '.ns i' }
 
 const get = (selector: string) => document.querySelector(selector)
 const getAll = (selector: string) => document.querySelectorAll(selector)
@@ -649,6 +649,20 @@ describe('useNs', () => {
     })
   })
 
+  describe('spinner', () => {
+    it('draws a full ring with an arc on it, inside the element that turns', () => {
+      ns.show()
+      const [ring, arc, ...rest] = getAll(`${Selectors.nsSpinner} circle`)
+      expect(rest).toEqual([])
+      // The arc gets its length from the stylesheet, the ring has no gap
+      expect(ring?.getAttribute('stroke-dasharray')).toBe('0')
+      expect(arc?.hasAttribute('stroke-dasharray')).toBe(false)
+      // The ring keeps the stroke of the svg, which --ns-ring-color sets
+      expect(ring?.hasAttribute('stroke')).toBe(false)
+      expect(arc?.getAttribute('stroke')).toBe('currentColor')
+    })
+  })
+
   describe('theming', () => {
     it('exposes public --ns-* theming hooks in the injected stylesheet', () => {
       ns.show('Themed')
@@ -663,6 +677,7 @@ describe('useNs', () => {
         '--ns-z-index',
         '--ns-blur',
         '--ns-shadow-color',
+        '--ns-ring-color',
       ]) {
         expect(css).toContain(hook)
       }

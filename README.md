@@ -7,7 +7,7 @@
   <br><br>
 </h3>
 
-<p align="center">A loading screen in 1.3 kB, for a whole page or a single element.</p>
+<p align="center">A loading screen in 1.4 kB, for a whole page or a single element.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/nanosplash"><img src="https://img.shields.io/npm/v/nanosplash?style=plastic&label=npm" alt="npm version"></a>
@@ -38,7 +38,7 @@ Nanosplash covers your page, or any element on it, while your code works. Then i
 <p align="center">
   <picture>
     <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-size-dark.svg" media="(prefers-color-scheme: dark)">
-    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-size-light.svg" width="360" alt="Size. It’s tiny. 1.3 kB gzipped. Your bundle won’t notice.">
+    <img src="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-size-light.svg" width="360" alt="Size. It’s tiny. 1.4 kB gzipped. Your bundle won’t notice.">
   </picture>
   <picture>
     <source srcset="https://raw.githubusercontent.com/isakhauge/nanosplash/main/assets/card-dependencies-dark.svg" media="(prefers-color-scheme: dark)">
@@ -169,6 +169,7 @@ Nanosplash ships light and dark defaults that follow the system setting. It also
 | Property            | Default                         | Controls                              |
 | ------------------- | ------------------------------- | ------------------------------------- |
 | `--ns-color`        | `#0a0a0a`, dark mode `#fafafa`  | Spinner and text color                |
+| `--ns-ring-color`   | 18% of `--ns-color`             | The ring behind the arc               |
 | `--ns-size`         | `20px`                          | Base size; the spinner scales from it |
 | `--ns-font`         | `'Inter', 'Helvetica', 'Arial'` | Label font stack                      |
 | `--ns-weight`       | `400`                           | Label font weight                     |
@@ -176,6 +177,18 @@ Nanosplash ships light and dark defaults that follow the system setting. It also
 | `--ns-blur`         | `blur(5px)`                     | Backdrop blur                         |
 | `--ns-shadow-color` | `rgba(0, 0, 0, 0.25)`           | Text and spinner shadow               |
 | `--ns-z-index`      | `9999999999`                    | Overlay z-index                       |
+
+The ring takes any color as you write it. Use `transparent` to remove it:
+
+```css
+:root {
+  --ns-ring-color: gold; /* another color */
+}
+
+#dashboard {
+  --ns-ring-color: transparent; /* no ring */
+}
+```
 
 ### Apps that only add and remove `dark`
 
@@ -193,7 +206,7 @@ The splash is now light unless the page says dark, and no longer follows the sys
 
 - The splash has `role="status"` and `aria-live="polite"`, so the label is announced when it appears or changes.
 - The host container gets `aria-busy="true"` while a splash is active and loses it on hide.
-- Under `prefers-reduced-motion: reduce`, fades and movement are disabled, and the spinner moves six times slower.
+- Under `prefers-reduced-motion: reduce`, fades and movement are disabled, and the spinner turns twelve times slower.
 
 ## API at a glance
 
