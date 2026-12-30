@@ -15,6 +15,7 @@ All notable changes to Nanosplash are documented here.
 - **Reduced motion:** one turn takes 12 seconds.
 - **Size:** the npm bundles are 1.4 kB gzipped, about 70 bytes more than before.
 - **README:** the logo moves like the spinner. With reduced motion it stands still.
+- **README:** the code on the feature cards is set in JetBrains Mono, and looks the same on every device.
 
 **Who is affected:** everyone sees the new spinner. If your own CSS selects `.ns svg`, check it: the `svg` now stands inside an `i` element, which does the turning.
 
