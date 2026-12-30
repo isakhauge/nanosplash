@@ -58,7 +58,9 @@ body > .ns {
 
 /*
  * The svg's stroke is the ring. The arc has its own in the markup, so that
- * --ns-ring-color changes only the ring.
+ * --ns-ring-color changes only the ring. The viewBox leaves half a unit free
+ * around it: Firefox on Windows does not smooth the border of a turning svg, so
+ * a ring that touches it gets chopped edges.
  */
 .ns svg {
   animation: nb 1.2s ease-in-out infinite alternate;
@@ -69,7 +71,7 @@ body > .ns {
   stroke-width: 2;
   stroke-dasharray: 7.82 25;
   stroke-linecap: round;
-  width: 0.9em;
+  width: 1em;
   display: flex;
   fill: none;
 }

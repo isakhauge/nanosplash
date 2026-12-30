@@ -128,10 +128,20 @@ const checkMotion = () => {
   const gaps = ring && parseFloat(getComputedStyle(ring).strokeDasharray)
   push('the ring has no gap', gaps, '0')
   push('ring and arc are as wide', ring && arc && widths(ring, arc), '2, 2')
+  // Firefox on Windows chops a ring that touches the border of its turning svg
+  const room = ring && roomAround(ring)
+  push('the ring has room around it', room >= 0.5 || room, 'true')
   document.querySelector('.ns').remove()
 }
 const widths = (...els) =>
   els.map((el) => parseFloat(getComputedStyle(el).strokeWidth)).join(', ')
+
+/** The least room between a circle and the border of its svg, in svg units. */
+const roomAround = (circle) => {
+  const { x, y, width, height } = circle.ownerSVGElement.viewBox.baseVal
+  const reach = circle.r.baseVal.value + parseFloat(widths(circle)) / 2
+  return Math.min(-x, -y, x + width, y + height) - reach
+}
 
 addEventListener('load', () => {
   checkMotion()

@@ -2,6 +2,14 @@
 
 All notable changes to Nanosplash are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- **The spinner is smooth again in Firefox on Windows.** Since 5.2.0, the outer edge of the ring could look chopped there while it turned. The ring touched the border of its drawing area, and Firefox on Windows does not smooth that border. The ring now has a little room around it.
+
+**Who is affected:** in Firefox on Windows, pages where the shadow of the splash is off, as with `--ns-shadow-color: transparent`. With the default shadow, the edge was already smooth. In every browser, the ring is now 1% bigger and the text stands 1 px further to the right, at the normal size.
+
 ## [5.2.0] — 2026-12-30
 
 ### Added
